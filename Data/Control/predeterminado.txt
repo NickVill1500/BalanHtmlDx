@@ -1,0 +1,7 @@
+{
+  "keyPlay": "Enter",
+  "keyDiscard": "Backspace",
+  "keyCancel": "SPACE",
+  "keySort": "Q",
+  "keyDeck": "E"
+}

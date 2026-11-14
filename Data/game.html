@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#2f3a3c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Balan 0.6.4 DX</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="Images/lbalanpest.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+</head>
+
+<body class="fgame">
+  <audio id="gameMusic" loop>
+  </audio>
+  <audio id="gameOverMusic" preload="auto"></audio>
+
+  <div id="pantallacarga">
+    <img class="logocarga" src="Images/lbalan.png" alt="Logo Balan">
+    <div id="texto-carga">CARGANDO PARTIDA... <span id="contador">0%</span></div>
+    <progress id="barra-progreso" value="0" max="100"></progress>
+    <div id="mensaje-inicio">
+      PRESIONE CUALQUIER BOTÓN PARA JUGAR
+    </div>
+  </div>
+  <div id="tu-juego-establecido" class="fondojuego">
+    <div class="app">
+      <div class="panel" id="infoPanel">
+        <div class="row">
+          <div class="visor-estatico-hueco visor-ancho" id="nivelBox">Ronda 1</div>
+        </div>
+        <div class="row hand-headings" aria-hidden="true">
+          <div>Nombre:</div>
+          <div>Nivel:</div>
+        </div>
+        <div class="row hand-values">
+          <div class="visor-estatico-hueco hand-name-box" id="jugadaBox"></div>
+          <div class="visor-estatico-hueco hand-level-box" id="playLevelBox"></div>
+        </div>
+          <div class="row">
+            <div class="visor-incrustado-9c bazul" id="valorBox"></div>
+            <div class="x-symbol">X</div>
+            <div class="visor-incrustado-9c brojo" id="multiBox"></div>
+          </div>
+          <div class="row">
+            <div class="score-label">Puntaje de la jugada</div>
+          </div>
+          <div class="row">
+            <div class="visor-estatico-hueco visor-chico result-current" id="resultCurrent"></div>
+          </div>
+          <div class="row">
+            <div class="score-label">Puntaje total</div>
+          </div>
+          <div class="row">
+            <div class="visor-estatico-hueco visor-principal" id="totalBox">0</div>
+          </div>
+          <div class="row">
+            <div class="visor-estatico-hueco visor-ancho" id="goalBox" style="font-size: 0.85rem;">300</div>
+          </div>
+          <div class="row limits-headings" aria-hidden="true">
+            <div>Jugadas</div>
+            <div>Descartes</div>
+          </div>
+          <div class="row limits-values">
+            <div class="visor-estatico-hueco visor-chico t-azul" id="playsBox" aria-label="Jugadas restantes">4</div>
+            <div class="visor-estatico-hueco visor-chico t-rojo" id="discardsBox" aria-label="Descartes restantes">3</div>
+          </div>
+          <div class="row tokens-display">
+            <span>Tokens:</span>
+            <div class="visor-estatico-hueco visor-chico t-amarillo" id="tokensBox" aria-label="Tokens disponibles">4</div>
+          </div>
+          <div class="row">
+            <div class="visor-estatico-hueco visor-ancho" id="timerBox">Tiempo: 00:00</div>
+          </div>
+        </div>
+        <div class="board">
+          <div id="gameplayArea">
+            <div class="played-area" id="playedArea" aria-live="polite"></div>
+            <div class="hand" id="hand" aria-label="Mano del jugador"></div>
+            <div class="controls">
+              <button id="cancelSelect" class="boton-tablero-ovalado brojo w-x">X</button>
+              <button id="playBtn" class="boton-tablero-ovalado bazul w-jugar">Jugar</button>
+              <button id="discardBtn" class="boton-tablero-ovalado brojo w-descartar">Descartar</button>
+              <button id="addCardBtn" class="boton-tablero-ovalado bgris w-carta" hidden aria-hidden="true" tabindex="-1">+ Carta</button>
+              <button id="sortBtn" class="boton-tablero-ovalado bgris w-categoria">Categoria</button>
+              <button id="deckBtn" class="boton-tablero-ovalado bgris w-baraja">Baraja</button>
+            </div>
+            <div class="info" id="info"></div>
+          </div>
+          <section class="cuadro-relieve-salido level-complete-panel" id="levelCompletePanel" hidden aria-live="polite">
+            <h2 id="levelCompleteTitle">¡Ronda 1 completada!</h2>
+            <hr>
+            <p id="rewardObjective"></p>
+            <p id="rewardRemainingPlays"></p>
+            <p id="rewardRemainingDiscards"></p>
+            <hr>
+            <p id="rewardPlays"></p>
+            <p id="rewardBase"></p>
+            <p id="rewardTime"></p>
+            <hr>
+            <h3 id="rewardTokens">Tokens conseguidos: 0</h3>
+            <button id="continueBtn" class="botonredondo bgris">CONTINUAR</button>
+          </section>
+          <section class="cuadro-relieve-salido store-panel" id="storePanel" hidden aria-labelledby="storeTitle">
+            <h2 id="storeTitle">TIENDA</h2>
+            <div class="store-layout">
+              <aside class="store-actions">
+                <button id="rerollBtn" class="botonredondo bgris">REROLL</button>
+                <p class="store-cost" id="rerollCostLabel"></p>
+                <button id="buyUpgradeBtn" class="botonredondo bazul" disabled>COMPRAR</button>
+                <p id="storeDescription">Selecciona una carta para ver su efecto.</p>
+                <button id="nextRoundBtn" class="botonredondo berde">SIGUIENTE RONDA</button>
+              </aside>
+              <div class="upgrade-offers" id="upgradeOffers" aria-label="Mejoras disponibles"></div>
+            </div>
+          </section>
+          <section class="cuadro-relieve-salido level-complete-panel game-over-panel" id="gameOverPanel" hidden aria-labelledby="gameOverTitle" aria-live="polite">
+            <h2 id="gameOverTitle">PARTIDA FINALIZADA: DERROTA</h2>
+            <hr>
+            <p id="gameOverLevel"></p>
+            <p id="gameOverObjective"></p>
+            <p id="gameOverBase"></p>
+            <p id="gameOverScore"></p>
+            <p id="gameOverTotal"></p>
+            <p id="gameOverDifference"></p>
+            <p id="gameOverTime"></p>
+            <hr>
+            <div class="game-over-actions">
+              <button id="restartBtn" class="botonredondo bazul">VOLVER A JUGAR</button>
+              <button id="mainMenuBtn" class="botonredondo brojo">MENU PRINCIPAL</button>
+            </div>
+          </section>
+        </div>
+        <div class="modal-back" id="modal" role="dialog" aria-modal="true" aria-labelledby="deckTitle" aria-hidden="true">
+          <div class="modal cuadro-relieve-salido deck-modal" role="document">
+            <h2 class="deck-title" id="deckTitle">BARAJA</h2>
+            <div class="toggles">
+              <button id="viewActual" class="botonredondo bazul">BARAJA ACTUAL</button>
+              <button id="viewFull" class="botonredondo bgris">BARAJA COMPLETA</button>
+            </div>
+            <div id="deckView"></div>
+            <p class="deck-legend"><span class="deck-legend-hand">Borde azul: en mano</span><span>Opaca: descartada</span></p>
+            <button class="botonredondo brojo" id="closeModal">CERRAR</button>
+          </div>
+        </div>
+      </div>
+  <script src="../pwa-register.js"></script>
+  <script src="aviva-pastoral.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

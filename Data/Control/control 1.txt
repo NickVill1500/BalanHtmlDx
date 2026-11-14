@@ -1,0 +1,7 @@
+{
+  "keyPlay": "a",
+  "keyDiscard": "d",
+  "keyCancel": "s",
+  "keySort": "q",
+  "keyDeck": "e"
+}
