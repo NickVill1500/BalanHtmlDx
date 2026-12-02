@@ -1,4 +1,4 @@
-/*BALAN v0.6.4 DX- styles.css - Hoja de Estilos Unificado*/
+/*BALAN v0.7 - styles.css - Hoja de Estilos Unificado*/
 
 :root {
   /* Variables de entorno de la Mesa de Juego */
@@ -91,7 +91,7 @@ body.fgame.game-over-state {
   display: block;
 }
 
-#texto-carga {
+#muestratextocarga {
   font-size: 1rem;
   margin-bottom: 20px;
   text-transform: uppercase;
@@ -104,7 +104,7 @@ body.fgame.game-over-state {
   display: block;
 }
 
-#mensaje-inicio {
+#muestrainiciarcarga {
   margin-top: 30px;
   font-size: 0.8rem;
   color: #ffffff;
@@ -118,8 +118,8 @@ body.fgame.game-over-state {
   to { opacity: 0; }
 }
 
-/* 3. INTERFAZ GRÁFICA DEL MENÚ DE INICIO (index.html) - ELÁSTICA */
-#tu-menu-establecido {
+/* Interfaz de index.html*/
+#menuprincipalfuente {
   display: none;
 }
 
@@ -171,6 +171,15 @@ body.fgame.game-over-state {
   text-shadow: none;
   transition: none !important;
   font-family: var(--fuente-boton-dinamica, "Times New Roman", Times, serif);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.8em;
+  height: auto;
+  padding: 0.65em 1.25em;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .botonredondo:hover, .menu-button:hover {
@@ -191,8 +200,8 @@ body.fgame.game-over-state {
   cursor: not-allowed;
 }
 
-/* ─── PINTURAS CROMÁTICAS EXCLUSIVAS DE TU LABORATORIO ─── */
-.bazul, #playBtn {
+/*Colores del boton*/
+.bazul, #accesojuego {
   background-image: radial-gradient(ellipse at 15% 15%, 
     #0092ff 0%,     #0092ff 16.67%,
     #0b88f9 16.67%, #0b88f9 33.33%,
@@ -214,7 +223,7 @@ body.fgame.game-over-state {
   );
 }
 
-.bamarillo, #settingsBtn {
+.bamarillo, #accesoajustes {
   background-image: radial-gradient(ellipse at 15% 15%, 
     #ff8e01 0%,     #ff8e01 16.67%,
     #ff8304 16.67%, #ff8304 33.33%,
@@ -225,7 +234,7 @@ body.fgame.game-over-state {
   );
 }
 
-.berde, #creditsBtn {
+.berde, #accesocreditos {
   background-image: radial-gradient(ellipse at 15% 15%, 
     #34bd85 0%,     #34bd85 16.67%,
     #37b282 16.67%, #37b282 33.33%,
@@ -247,7 +256,7 @@ body.fgame.game-over-state {
   );
 }
 
-.cuadro-marcador-retro {
+.cuadrointerno {
   position: relative;
   border-radius: 8px;
   padding: 15px;
@@ -261,7 +270,7 @@ body.fgame.game-over-state {
   transition: none !important;
 }
 
-.cuadro-marcador-retro select {
+.cuadrointerno select {
   background: transparent;
   color: #ffffff;
   border: none;
@@ -273,14 +282,14 @@ body.fgame.game-over-state {
   font-weight: normal;
 }
 
-.cuadro-marcador-retro select option {
+.cuadrointerno select option {
   background-color: #1d2b2c !important;
   color: #ffffff !important;
   font-family: inherit;
   font-weight: normal;
 }
 
-.cuadro-relieve-salido {
+.cuadroexterno {
   background-color: #2f3a3c !important;
   box-sizing: border-box;
   border-radius: 12px;
@@ -312,7 +321,7 @@ body.fgame.game-over-state {
   border: none !important;
 }
 
-.panel-bienvenida-limpio {
+.bienvenidap {
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
@@ -335,7 +344,7 @@ body.fgame.game-over-state {
   transition: none !important;
 }
 
-.cuadro-marcador-retro h2, .content-box h2, .cuadro-relieve-salido h2 {
+.cuadrointerno h2, .content-box h2, .cuadroexterno h2 {
   margin-top: 0;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -400,13 +409,13 @@ body.fgame.game-over-state {
   flex: 0 0 116px;
 }
 
-.card-setting-row > label[for="tamanoFuenteCartas"],
-.card-setting-row > label[for="tamanoPaloCarta"] {
+.card-setting-row > label[for="cartatamanoestilo"],
+.card-setting-row > label[for="palotamanoestilo"] {
   flex-basis: 190px;
 }
 
-.card-setting-row label[for="anchoCarta"],
-.card-setting-row label[for="altoCarta"] {
+.card-setting-row label[for="anchotamanocarta"],
+.card-setting-row label[for="altotamanocarta"] {
   flex: 0 0 auto;
 }
 
@@ -491,13 +500,12 @@ body.fgame.game-over-state {
     min-height: 130px;
   }
 
-  .card-setting-row > label[for="tamanoFuenteCartas"],
-  .card-setting-row > label[for="tamanoPaloCarta"] {
+  .card-setting-row > label[for="cartatamanoestilo"],
+  .card-setting-row > label[for="palotamanoestilo"] {
     flex-basis: 190px;
   }
 }
 
-/* Keep controls visually consistent with the other retro settings fields. */
 .card-settings select,
 .card-settings input {
   min-width: 0;
@@ -542,7 +550,17 @@ body.fgame.game-over-state {
   width: 100%;
 }
 
-.visor-estatico-hueco {
+.progresoderonda {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  color: #fff;
+}
+.numeroderonda { width: 62px; height: 38px; flex: 0 0 62px; }
+
+.visorenhueco {
   background-color: #2f3a3c;
   border-radius: 6px;
   display: flex;
@@ -560,15 +578,15 @@ body.fgame.game-over-state {
     1px 1px 0px 0px #3b5055;
   transition: none !important;
 }
-.visor-chico { width: 100px; height: 36px; font-size: 0.9rem; }
-.visor-ancho { width: 210px; height: 38px; }
-.visor-principal { width: 210px; height: 50px; font-size: 1.4rem; }
-.limits-headings {
+.visordechico { width: 100px; height: 36px; font-size: 0.9rem; }
+.visordeancho { width: 210px; height: 38px; }
+.visorprincipal { width: 210px; height: 50px; font-size: 1.4rem; }
+.encabezalimites {
   color: #ffffff;
   font-size: 0.9rem;
   font-weight: normal;
 }
-.limits-headings > div {
+.encabezalimites > div {
   width: 100px;
   text-align: center;
 }
@@ -579,23 +597,23 @@ body.fgame.game-over-state {
 .hand-headings > div { text-align: center; }
 .hand-headings > div:first-child { width: 135px; }
 .hand-headings > div:last-child { width: 67px; }
-.hand-name-box { width: 135px; height: 38px; }
-.hand-level-box { width: 67px; height: 38px; }
-.tokens-display {
+.cuadrodenombre { width: 135px; height: 38px; }
+.cuadrodenivel { width: 67px; height: 38px; }
+.contadormonedas {
   justify-content: center;
   margin: 0;
   color: #ffffff;
 }
-.tokens-display > span { width: 82px; text-align: right; }
-.tokens-display .visor-chico { width: 100px; }
-#addCardBtn[hidden] { display: none !important; }
-.score-label {
+.contadormonedas > span { width: 82px; text-align: right; }
+.contadormonedas .visordechico { width: 100px; }
+#agregacarta[hidden] { display: none !important; }
+.cuadrodepuntaje {
   width: 100%;
   color: #ffffff;
   text-align: center;
   font-size: 0.85rem;
 }
-.visor-incrustado-9c {
+.visorincrusto {
   width: 95px;
   height: 40px;
   border-radius: 6px;
@@ -611,7 +629,7 @@ body.fgame.game-over-state {
   transition: none !important;
 }
 
-.x-symbol {
+.dosmiloncex {
   font-weight: normal;
   font-size: 18px;
   color: #ffffff !important;
@@ -619,11 +637,11 @@ body.fgame.game-over-state {
   padding: 0;
 }
 
-.t-azul { color: #49b7ff !important; text-shadow: 1px 1px 1px rgba(0,0,0,0.8); }
-.t-rojo { color: #ff7777 !important; text-shadow: 1px 1px 1px rgba(0,0,0,0.8); }
-.t-amarillo { color: #ffe27a !important; text-shadow: 1px 1px 1px rgba(0,0,0,0.8); }
+.textoazul { color: #49b7ff !important; text-shadow: 1px 1px 1px rgba(0,0,0,0.8); }
+.textorojo { color: #ff7777 !important; text-shadow: 1px 1px 1px rgba(0,0,0,0.8); }
+.textoamarillo { color: #ffe27a !important; text-shadow: 1px 1px 1px rgba(0,0,0,0.8); }
 .small { font-size: 12px; }
-.result-current { opacity: 0; transition: opacity .15s ease; }
+.actualresultado { opacity: 0; transition: opacity .15s ease; }
 
 .result-current {
   opacity: 0;
@@ -638,7 +656,7 @@ body.fgame.game-over-state {
   min-width: 0;
 }
 
-.level-complete-panel {
+.paneldencompletado {
   width: min(100%, 760px);
   margin: 28px auto;
   padding: 26px 30px;
@@ -648,20 +666,20 @@ body.fgame.game-over-state {
   text-align: left;
 }
 
-.level-complete-panel h2,
-.level-complete-panel h3,
-.level-complete-panel p {
+.paneldencompletado h2,
+.paneldencompletado h3,
+.paneldencompletado p {
   margin: 0;
 }
 
-.level-complete-panel hr {
+.paneldencompletado hr {
   width: 100%;
   border: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.25);
   margin: 10px 0;
 }
 
-.level-complete-panel .botonredondo {
+.paneldencompletado .botonredondo {
   align-self: center;
   width: 220px;
   height: 72px;
@@ -669,22 +687,23 @@ body.fgame.game-over-state {
   font-size: 1rem;
 }
 
-.level-complete-panel[hidden],
-#gameplayArea[hidden],
-.store-panel[hidden],
-.game-over-panel[hidden] {
+.paneldencompletado[hidden],
+#zonajuego[hidden],
+.paneldetienda[hidden],
+.paneldegover[hidden] {
   display: none !important;
 }
 
-.game-over-panel h2 { text-align: center; }
-.game-over-actions {
+.paneldegover h2 { text-align: center; }
+.victory-panel h2 { text-align: center; }
+.activargover {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 14px;
   margin-top: 8px;
 }
-.game-over-actions .botonredondo {
+.activargover .botonredondo {
   width: min(100%, 270px);
   min-height: 62px;
   height: auto;
@@ -692,43 +711,57 @@ body.fgame.game-over-state {
   font-size: 0.9rem;
 }
 
-.store-panel {
+.paneldetienda {
   width: min(100%, 900px);
   margin: 20px auto;
   padding: 24px;
 }
 
-.store-panel h2 { text-align: center; margin: 0 0 20px; }
-.store-layout {
-  display: grid;
-  grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-.store-actions {
+.paneldetienda h2 { text-align: center; margin: 0 0 20px; }
+.layoutdetienda {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
+  align-items: center;
+  gap: 18px;
 }
-.store-actions .botonredondo {
+.ofertasdetienda {
   width: 100%;
+  min-width: 0;
+}
+.accionesdetienda {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 22px;
+  width: 100%;
+}
+.accionesgrupotienda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 130px;
+}
+.accionesdetienda .botonredondo {
   min-height: 54px;
-  height: auto;
-  padding: 10px 16px;
   font-size: 0.9rem;
 }
-.store-cost { margin: 0 0 10px; text-align: center; }
-.store-actions #storeDescription {
-  min-height: 78px;
-  margin: 0 0 12px;
-  padding: 10px;
+.costedecompra { margin: 0; text-align: center; }
+.descripciondetienda {
+  width: min(100%, 820px);
+  min-height: 56px;
+  margin: 16px auto 0;
+  padding: 12px 16px;
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.18);
   line-height: 1.45;
+  text-align: center;
+  box-sizing: border-box;
 }
-.store-actions #nextRoundBtn { margin-top: auto; }
-.upgrade-offers {
+.accionesdetienda #siguienteronda { align-self: flex-start; }
+.ofertademejoras {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -754,6 +787,20 @@ body.fgame.game-over-state {
   outline: none;
 }
 .upgrade-card:hover { transform: none; filter: none; }
+.upgrade-card-stock {
+  color: #fff;
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  box-shadow: none;
+}
+.upgrade-card-stock:hover { background: transparent; }
+.upgrade-card-stock-plus {
+  grid-row: 1 / -1;
+  align-self: center;
+  font-size: 4rem;
+  font-weight: 300;
+  line-height: 1;
+}
 .upgrade-card.selected {
   transform: translateY(-12px);
   border: 0;
@@ -773,7 +820,7 @@ body.fgame.game-over-state {
   line-height: 1;
 }
 .upgrade-card-symbol-bottom { transform: none; }
-.upgrade-offers-empty {
+.ofertademejoras-empty {
   width: 100%;
   text-align: center;
   opacity: 0.8;
@@ -788,13 +835,24 @@ body.fgame.game-over-state {
   margin-bottom: 15px;
 }
 
-.hand {
+.zonamano {
   display: flex;
+  flex-direction: row;
   justify-content: center;
+  align-items: flex-start;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  width: 100%;
+  min-width: 0;
+  min-height: 138px;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 26px 6px 14px;
+  box-sizing: border-box;
   margin-bottom: 15px;
 }
+
+.zonamano .card { flex: 0 0 auto; }
 
 .card {
   position: relative;
@@ -827,6 +885,7 @@ body.fgame.game-over-state {
 
 .card.selected {
   transform: translateY(-12px);
+  z-index: 2;
 }
 
 .order-badge {
@@ -843,6 +902,8 @@ body.fgame.game-over-state {
   justify-content: center;
   font-size: 11px;
   border: 1px solid #708387;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .controls {
@@ -857,7 +918,7 @@ body.fgame.game-over-state {
   margin-bottom: 10px;
 }
 
-.boton-tablero-ovalado {
+.botonredondodejuego {
   position: relative;
   height: 48px;
   border-radius: 50%;
@@ -871,15 +932,8 @@ body.fgame.game-over-state {
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
   transition: none !important;
 }
-.boton-tablero-ovalado:hover { filter: brightness(1.2) contrast(1.35); }
-.boton-tablero-ovalado:active { filter: brightness(0.85) contrast(1.15); }
-
-.w-x { width: 48px; }
-.w-jugar { width: 95px; }
-.w-descartar { width: 110px; }
-.w-carta { width: 90px; }
-.w-categoria { width: 110px; }
-.w-baraja { width: 90px; }
+.botonredondodejuego:hover { filter: brightness(1.2) contrast(1.35); }
+.botonredondodejuego:active { filter: brightness(0.85) contrast(1.15); }
 
 .info {
   margin-top: 8px;
@@ -937,14 +991,14 @@ body.fgame.game-over-state {
   margin: 0;
 }
 .deck-modal .toggles .botonredondo,
-.deck-modal > #closeModal {
+.deck-modal > #cerrarbaraja {
   width: min(100%, 210px);
   height: 58px;
   padding: 8px 14px;
   font-size: 0.9rem;
 }
 .deck-modal .deck-view-active { outline: 2px solid #ffffff; outline-offset: 2px; }
-#deckView {
+#contenidobaraja {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -998,6 +1052,38 @@ body.fgame.game-over-state {
   opacity: 0.3;
 }
 
+/*Los botones se adaptan al texto de la tipografía seleccionada*/
+button:not(.btn-mover-fuente):not(.btn-renombrar-fuente):not(.btn-borrar-fuente):not(.upgrade-card) {
+  width: fit-content !important;
+  max-width: 100%;
+  min-height: 2.8em;
+  height: auto !important;
+  padding: 0.65em 1.2em !important;
+  box-sizing: border-box;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/*En la lista de fuentes los controles cuadrados tienen tamaño propio y no parten su texto*/
+.btn-mover-fuente,
+.btn-renombrar-fuente,
+.btn-borrar-fuente {
+  width: auto !important;
+  max-width: 100%;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 4px 7px !important;
+  box-sizing: border-box;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  line-height: 1 !important;
+  font-size: 0.72rem !important;
+}
+.btn-mover-fuente { min-width: 28px; }
+.btn-renombrar-fuente { min-width: 62px; }
+.btn-borrar-fuente { min-width: 56px; }
+
 @media (max-width: 800px) {
   .app {
     justify-content: flex-start;
@@ -1017,24 +1103,25 @@ body.fgame.game-over-state {
   .board {
     width: 100%;
   }
-  .level-complete-panel {
+  .paneldencompletado {
     margin: 12px auto;
     padding: 20px 16px;
   }
   .deck-modal { padding: 18px 14px; }
   .deck-modal .toggles { gap: 8px; }
   .deck-modal .toggles .botonredondo,
-  .deck-modal > #closeModal { width: min(100%, 190px); height: 52px; }
+  .deck-modal > #cerrarbaraja { width: min(100%, 190px); height: 52px; }
   .deck-legend { flex-wrap: wrap; gap: 4px 14px; }
-  .store-panel { padding: 18px 14px; }
-  .store-layout { grid-template-columns: 1fr; gap: 18px; }
-  .store-actions { order: 2; }
-  .upgrade-offers { order: 1; gap: 10px; }
+  .paneldetienda { padding: 18px 14px; }
+  .layoutdetienda { gap: 16px; }
+  .accionesdetienda { gap: 12px; }
+  .accionesgrupotienda { min-width: 120px; }
+  .ofertademejoras { gap: 10px; }
   .upgrade-card { width: 128px; height: 128px; padding: 7px; }
   .upgrade-card-name { font-size: 0.76rem; }
 }
 
-/* Ajustes para menú, configuraciones y partida en teléfonos. */
+/*Ajustes para menú, configuraciones y partida en teléfonos*/
 @media (max-width: 760px) {
   html, body { min-height: 100%; }
 
@@ -1046,7 +1133,7 @@ body.fgame.game-over-state {
     background-attachment: scroll;
   }
 
-  #tu-menu-establecido {
+  #menuprincipalfuente {
     position: relative;
     min-height: 100dvh;
     padding-bottom: max(16px, env(safe-area-inset-bottom));
@@ -1090,10 +1177,10 @@ body.fgame.game-over-state {
     overflow: visible;
     padding: 12px 4px;
   }
-  #contentBox input,
-  #contentBox select,
-  #contentBox textarea,
-  #contentBox button { max-width: 100%; box-sizing: border-box; }
+  #contenedorinterior input,
+  #contenedorinterior select,
+  #contenedorinterior textarea,
+  #contenedorinterior button { max-width: 100%; box-sizing: border-box; }
 
   .modalfuentesback {
     align-items: center;
@@ -1109,8 +1196,8 @@ body.fgame.game-over-state {
     overflow-x: hidden;
     overflow-y: auto;
   }
-  .pestañasfuentes { flex-wrap: wrap; justify-content: center; }
-  .pestañasfuentes > button { flex: 1 1 92px; min-height: 44px; }
+  .pestanasfuentes { flex-wrap: wrap; justify-content: center; }
+  .pestanasfuentes > button { flex: 1 1 92px; min-height: 44px; }
 }
 
 @media (max-width: 760px) and (orientation: landscape) {
@@ -1147,20 +1234,20 @@ body.fgame.game-over-state {
   transition: none !important;
 }
 
-.pestañasfuentes {
+.pestanasfuentes {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   margin: 15px 0;
 }
 
-.btnpestaña {
-  border-radius: 4px !important; /* Rígido, menos circular para pestañas */
+.btnpestana {
+  border-radius: 4px !important; /*Menos circular para pestañas*/
 }
 
-.btnpestaña.activa {
+.btnpestana.activa {
   filter: brightness(1.2) contrast(1.35);
-  box-shadow: inset 3px 3px 0px 0px #1d2b2c !important; /* Apariencia de presionada */
+  box-shadow: inset 3px 3px 0px 0px #1d2b2c !important; /*Apariencia de presionada*/
 }
 
 .seccionfuente {
@@ -1189,11 +1276,15 @@ body.fgame.game-over-state {
 .campofuentetexto:focus {
   box-shadow: 
     inset 3px 3px 0px 0px #0e1516,
-    0px 0px 0px 2px #ff8e01; /* Foco color naranja Halloween */
+    0px 0px 0px 2px #ff8e01;
 }
 body,
 body * {
   -webkit-text-stroke: 0 transparent !important;
   text-stroke: 0 transparent !important;
+}
+
+a {
+  color: #0092ff;
 }
 /* fin del styles.css */

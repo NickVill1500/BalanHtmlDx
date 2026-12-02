@@ -1,4 +1,4 @@
-/*BALAN v0.6.4 DX- menu.js - JavaScript de index.html*/
+/*BALAN v0.7 - menu.js - JavaScript de index.html*/
 
 const reproductorMusica = document.getElementById("backgroundMusic");
 const AVIVA_PASTORAL_PARAM = "avivaPastoral";
@@ -16,7 +16,7 @@ if (activarAvivaPastoralEnMenu) {
     observadorBotonesRojos.observe(document.body, { childList: true, subtree: true });
 }
 
-function inyectarEstilosDinamicos() {
+function agregarestilo() {
     const modoFuente = localStorage.getItem("modoFuente") || "simplificado";
     const fuenteGlobal = localStorage.getItem("fuenteGlobal") || "'Times New Roman', Times, serif";
     const fuenteBotones = localStorage.getItem("fuenteBotones") || "'Times New Roman', Times, serif";
@@ -55,17 +55,17 @@ function inyectarEstilosDinamicos() {
                 font-weight: ${boldTextos ? "bold" : "normal"} !important;
             }
 
-            .cuadro-marcador-retro, .cuadro-marcador-retro *,
-            .visor-estatico-hueco, .visor-estatico-hueco *,
+            .cuadrointerno, .cuadrointerno *,
+            .visorenhueco, .visorenhueco *,
             .visor-incrustado-9c, .visor-incrustado-9c *,
-            #muestraCuadro, #muestraCuadro * {
+            #cuadroejemploestilo, #cuadroejemploestilo * {
                 font-family: ${fuenteCuadros} !important;
                 font-size: ${tamanoCuadros}px !important;
                 font-weight: ${boldCuadros ? "bold" : "normal"} !important;
             }
 
-            #tu-menu-establecido button, #tu-menu-establecido button *,
-            #contentBox button, #contentBox button * {
+            #menuprincipalfuente button, #menuprincipalfuente button *,
+            #contenedorinterior button, #contenedorinterior button * {
                 font-family: ${fuenteBotones} !important;
                 font-size: ${tamanoBotones}px !important;
                 font-weight: ${boldBotones ? "bold" : "normal"} !important;
@@ -74,17 +74,17 @@ function inyectarEstilosDinamicos() {
     }
 }
 
-inyectarEstilosDinamicos();
+agregarestilo();
 document.addEventListener("DOMContentLoaded", () => {
-    const barraProgreso = document.getElementById("barra-progreso");
+    const barraProgreso = document.getElementById("muestrabarracarga");
     const indicadorContador = document.getElementById("contador");
     const capaCarga = document.getElementById("pantallacarga");
-    const contenedorMenu = document.getElementById("tu-menu-establecido");
-    const letreroMensaje = document.getElementById("mensaje-inicio");
+    const contenedorMenu = document.getElementById("menuprincipalfuente");
+    const letreroMensaje = document.getElementById("muestrainiciarcarga");
     const claveVisitasMenu = "balanMenuVisitasDX";
     let visitasMenuEnMemoria = 0;
 
-    function configurarMusicaDeEntrada() {
+    function musicainicio() {
         if (!reproductorMusica) return;
         let visitaActual = visitasMenuEnMemoria;
         try {
@@ -100,20 +100,23 @@ document.addEventListener("DOMContentLoaded", () => {
         reproductorMusica.load();
 
         if (capaCarga && capaCarga.style.visibility === "hidden") {
-            reproducirMusicaDeMenu();
+            musicavolumeninicio();
         }
     }
 
-    function reproducirMusicaDeMenu() {
+    function musicavolumeninicio() {
         if (!reproductorMusica) return;
-        const volumenGuardado = localStorage.getItem("volSlider");
+        const volumenGuardado = localStorage.getItem("volumencontrol") ?? localStorage.getItem("volSlider");
+        if (localStorage.getItem("volumencontrol") === null && volumenGuardado !== null) {
+            localStorage.setItem("volumencontrol", volumenGuardado);
+        }
         reproductorMusica.volume = volumenGuardado !== null ? parseFloat(volumenGuardado) / 100 : 0.5;
         reproductorMusica.play().catch(() => {
             window.addEventListener("pointerdown", () => reproductorMusica.play().catch(() => {}), { once: true });
         });
     }
 
-    window.addEventListener("pageshow", configurarMusicaDeEntrada);
+    window.addEventListener("pageshow", musicainicio);
     window.addEventListener("pagehide", () => {
         if (!reproductorMusica) return;
         reproductorMusica.pause();
@@ -127,23 +130,23 @@ document.addEventListener("DOMContentLoaded", () => {
         if (valorProgreso >= 100) {
             valorProgreso = 100;
             clearInterval(temporizadorCarga);
-            activarModoEspera();
+            terminacarga();
         }
         if (barraProgreso) barraProgreso.value = valorProgreso;
         if (indicadorContador) indicadorContador.textContent = `${valorProgreso}%`;
     }, 40);
 
-    function activarModoEspera() {
+    function terminacarga() {
         esCargaCompleta = true;
         if (letreroMensaje) letreroMensaje.style.display = "block";
-        document.addEventListener("keydown", removerPantallaCarga);
-        document.addEventListener("click", removerPantallaCarga);
+        document.addEventListener("keydown", removercarga);
+        document.addEventListener("click", removercarga);
     }
 
-    function removerPantallaCarga() {
+    function removercarga() {
         if (esCargaCompleta) {
-            document.removeEventListener("keydown", removerPantallaCarga);
-            document.removeEventListener("click", removerPantallaCarga);
+            document.removeEventListener("keydown", removercarga);
+            document.removeEventListener("click", removercarga);
             if (capaCarga) {
                 capaCarga.style.opacity = "0";
                 capaCarga.style.visibility = "hidden";
@@ -156,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     reproductorMusica.pause();
                     window.iniciarAvivaPastoral();
                 } else {
-                    reproducirMusicaDeMenu();
+                    musicavolumeninicio();
                 }
             }
 
@@ -176,7 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-document.getElementById('playBtn').onclick = () => {
+document.getElementById('accesojuego').onclick = () => {
     if (activarAvivaPastoralEnMenu) {
         window.detenerAvivaPastoral?.();
         window.history.replaceState(null, "", window.location.pathname + window.location.hash);
@@ -184,22 +187,70 @@ document.getElementById('playBtn').onclick = () => {
     window.location.href = 'Data/game.html';
 };
 
-document.getElementById('creditsBtn').onclick = () => {
-    const cajaContenido = document.getElementById('contentBox');
-    if (cajaContenido) cajaContenido.className = "content-box cuadro-relieve-salido";
+document.getElementById('accesocreditos').onclick = () => {
+    const cajaContenido = document.getElementById('contenedorinterior');
+    if (cajaContenido) cajaContenido.className = "content-box cuadroexterno";
     cajaContenido.innerHTML = `
         <h2>CRÉDITOS</h2>
-        <p>Desarrollo del proyecto:</p>
-        <p>Alan Conteiro</p>
-        <p>Diseño del botón:</p>
-        <p>MudOnTire</p>
-        <p>CodePen: @mudontire</p>
+        <p>Desarrollo del proyecto: @AlanContDraw</p>
+        <p>Diseño del botón, cuadros, fondos y efectos: MudOnTire</p>
+        <a href="https://codepen.io/mudontire/pen/aeJQqB">https://codepen.io/mudontire/pen/aeJQqB</a>
+
+        <p>BlogDesign</p>
+        <a href="https://sinlevantar.blogspot.com/2020/09/estilos-botones-y-estados-con-css-filter.html">https://sinlevantar.blogspot.com/2020/09/estilos-botones-y-estados-con-css-filter.html</a>
+
+        <p>Referencias técnicas de CSS: MDN Web Docs de Mozilla Developer Network</p>
+        <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Advanced_styling_effects">https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Advanced_styling_effects</a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/radial-gradient">https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/radial-gradient</a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-shadow">https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-shadow</a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-radius">https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-radius</a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/background-size">https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/background-size</a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Backgrounds_and_borders/Using_multiple_backgrounds">https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Backgrounds_and_borders/Using_multiple_backgrounds</a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries">https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries</a>
+
+        <p>Pantalla de Carga: Page Loading Screen Document Preloader Tutorial JavaScript CSS HTML de Adam Khoury</p>
+        <a href="https://www.youtube.com/watch?v=EA27xM71m0g">https://www.youtube.com/watch?v=EA27xM71m0g</a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/progress">https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/progress</a>
+
+        <p>Configurar la musica al recargar, o ir y volver: Web Storage API de Mozilla Developer Network</p>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API">https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API</a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event">https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event</a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay">https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay</a>
+
+        <p>Cambios de apariencia por URL y botones: Mozilla Developer Network</p>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams">https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams</a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver/observe">https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver/observe</a>
+
+        <p>Creacion de musica en JavaScript: Computer Audio and Music Programming de la Universidad de California</p>
+        <a href="https://music.arts.uci.edu/dobrian/s16/music147/examples/">https://music.arts.uci.edu/dobrian/s16/music147/examples/</a>
+        <p>Build a Synthesizer in 100 Lines of JavaScript de 3D Simulations</p>
+        <a href="https://www.mysimulator.uk/content/tutorials/synthesizer-100-lines-tutorial.html">https://www.mysimulator.uk/content/tutorials/synthesizer-100-lines-tutorial.html</a>
+
+        <p>Música: Extraída del juego libre Pingus (Licencia GNU GPL-3.0)</p>
+        <p>mmenu1: Pingus Menu (Menu) – Joseph Toscano</p>
+        <p>mmenu2: Pingus Title Screen (Title Screen) – Joseph Toscano</p>
+        <p>mgame1: Level Music 1 (Basic Level) – Joseph Toscano</p>
+        <p>mgame2: Level Music 2 (Snow Level) – Joseph Toscano</p>
+        <p>mgame3: Level Music 3 (Ice Level) – Joseph Toscano</p>
+        <p>mgame4: Level Music 5 (Arctic Level) – Joseph Toscano</p>
+        <p>mgover: Game Over – Joseph Toscano</p>
+        <p>mvictory: Level Music 7 (Desert Level) – Joseph Toscano</p>
+        <p>mvictory2: Level Success 1 (Success 1) – Joseph Toscano</p>
+        <a href="https://downloads.khinsider.com/game-soundtracks/album/pingus-linux-macos-windows-gamerip-1998">https://downloads.khinsider.com/game-soundtracks/album/pingus-linux-macos-windows-gamerip-1998</a>        
+
+        <p>Tambien doy las gracias a todos los Beta Testers que probaron la version temprana del juego y colaboraron con su Feedback:</p>
+        <p>@FXNUEVE</p>
+        <a href="https://x.com/FXNUEVE">https://x.com/FXNUEVE</a>
+        <p>@The1Black_Boy</p>
+        <a href="https://x.com/The1Black_Boy">https://x.com/The1Black_Boy</a>
+        <p>@Oivot_</p>
+        <a href="https://x.com/Oivot_">https://x.com/Oivot_</a>
     `;
 };
 
-document.getElementById('settingsBtn').onclick = () => {
-    const cajaContenido = document.getElementById('contentBox');
-    if (cajaContenido) cajaContenido.className = "content-box cuadro-relieve-salido";
+document.getElementById('accesoajustes').onclick = () => {
+    const cajaContenido = document.getElementById('contenedorinterior');
+    if (cajaContenido) cajaContenido.className = "content-box cuadroexterno";
     const volumenActual = Math.round(reproductorMusica.volume * 100);
 
     let controlesHabilitados = localStorage.getItem('controlesHabilitados') !== 'false';
@@ -292,131 +343,131 @@ ordenFuentes.forEach(id => {
         });
     }
 });
-const generarListaOpciones = (fuenteSeleccionada) => {
+const listaestilo = (fuenteSeleccionada) => {
     return fuentesDisponibles.map(f => `<option value="${f.valor}" ${f.valor === fuenteSeleccionada ? 'selected' : ''}>${f.nombre}</option>`).join('');
 };
-document.getElementById('contentBox').innerHTML = `
+document.getElementById('contenedorinterior').innerHTML = `
         <h2>CONFIGURACIÓN</h2>
         <p><strong>Musica de Fondo:</strong></p>
         <div class="volume-control" style="margin-bottom: 20px;">
-            <label for="volSlider">Música de fondo: </label>
-            <input type="range" id="volSlider" min="0" max="100" value="${volumenActual}">
-            <span id="volPorcentaje">${volumenActual}%</span>
+            <label for="volumencontrol">Música de fondo: </label>
+            <input type="range" id="volumencontrol" min="0" max="100" value="${volumenActual}">
+            <span id="porcentajevolumen">${volumenActual}%</span>
         </div>
 
         <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.2); margin: 15px 0;">
 
-        <section class="card-settings" aria-labelledby="tituloPersonalizarCartas">
-            <strong id="tituloPersonalizarCartas">Personalizar Cartas:</strong>
+        <section class="card-settings" aria-labelledby="titulopc">
+            <strong id="titulopc">Personalizar Cartas:</strong>
             <div class="card-settings-fields">
                 <div class="card-setting-row">
-                    <label for="selectFuenteCartas">Fuente de la carta:</label>
-                    <div class="cuadro-marcador-retro card-setting-select"><select id="selectFuenteCartas">${generarListaOpciones(fuenteCartas)}</select></div>
-                    <button type="button" class="botonredondo bgris card-bold-button" id="boldCartasBtn" aria-label="Alternar negrita en las cartas" aria-pressed="${localStorage.getItem('boldCartas') !== 'false' ? 'true' : 'false'}">${localStorage.getItem('boldCartas') !== 'false' ? 'B' : 'N'}</button>
+                    <label for="cartaselectorestilo">Fuente de la carta:</label>
+                    <div class="cuadrointerno card-setting-select"><select id="cartaselectorestilo">${listaestilo(fuenteCartas)}</select></div>
+                    <button type="button" class="botonredondo bgris card-bold-button" id="cartabotonbold" aria-label="Alternar negrita en las cartas" aria-pressed="${localStorage.getItem('boldCartas') !== 'false' ? 'true' : 'false'}">${localStorage.getItem('boldCartas') !== 'false' ? 'B' : 'N'}</button>
                 </div>
                 <div class="card-setting-row">
-                    <label for="tamanoFuenteCartas">Tamaño de Fuente de Carta:</label>
-                    <div class="cuadro-marcador-retro card-setting-number"><input type="number" id="tamanoFuenteCartas" min="8" max="48" step="1" value="${localStorage.getItem('tamanoCartas') || '20'}" aria-label="Tamaño de fuente de la carta"></div>
+                    <label for="cartatamanoestilo">Tamaño de Fuente de Carta:</label>
+                    <div class="cuadrointerno card-setting-number"><input type="number" id="cartatamanoestilo" min="8" max="48" step="1" value="${localStorage.getItem('tamanoCartas') || '20'}" aria-label="Tamaño de fuente de la carta"></div>
                 </div>
                 <div class="card-setting-row">
-                    <label for="tamanoPaloCarta">Tamaño de Palo de Carta:</label>
-                    <div class="cuadro-marcador-retro card-setting-number"><input type="number" id="tamanoPaloCarta" min="8" max="64" step="1" value="${localStorage.getItem('tamanoPaloCarta') || '24'}" aria-label="Tamaño del palo de la carta"></div>
+                    <label for="palotamanoestilo">Tamaño de Palo de Carta:</label>
+                    <div class="cuadrointerno card-setting-number"><input type="number" id="palotamanoestilo" min="8" max="64" step="1" value="${localStorage.getItem('palotamanoestilo') || '24'}" aria-label="Tamaño del palo de la carta"></div>
                 </div>
                 <div class="card-setting-row card-size-row">
                     <span>Tamaño:</span>
-                    <label for="anchoCarta">X:</label>
-                    <div class="cuadro-marcador-retro card-setting-number"><input type="number" id="anchoCarta" min="50" max="140" step="1" value="${localStorage.getItem('anchoCarta') || '76'}" aria-label="Ancho de la carta"></div>
-                    <label for="altoCarta">Y:</label>
-                    <div class="cuadro-marcador-retro card-setting-number"><input type="number" id="altoCarta" min="70" max="200" step="1" value="${localStorage.getItem('altoCarta') || '112'}" aria-label="Alto de la carta"></div>
+                    <label for="anchotamanocarta">X:</label>
+                    <div class="cuadrointerno card-setting-number"><input type="number" id="anchotamanocarta" min="50" max="140" step="1" value="${localStorage.getItem('anchotamanocarta') || '76'}" aria-label="Ancho de la carta"></div>
+                    <label for="altotamanocarta">Y:</label>
+                    <div class="cuadrointerno card-setting-number"><input type="number" id="altotamanocarta" min="70" max="200" step="1" value="${localStorage.getItem('altotamanocarta') || '112'}" aria-label="Alto de la carta"></div>
                 </div>
             </div>
             <div class="card-preview-wrap">
-                <div class="card corazones muestra-carta" id="muestraCarta" aria-label="Vista previa de carta de corazones"><div>A</div><div class="suit">♥</div><div>A</div></div>
+                <div class="card corazones muestra-carta" id="cartaejemploestilo" aria-label="Vista previa de carta de corazones"><div>A</div><div class="suit">♥</div><div>A</div></div>
             </div>
         </section>
-        <div class="card-settings-apply"><button class="botonredondo bgris" id="aplicarCartasBtn" style="width: 160px; height: 50px; font-size: 1rem;">APLICAR</button></div>
+        <div class="card-settings-apply"><button class="botonredondo bgris" id="aplicarcartaestilo" style="width: 160px; height: 50px; font-size: 1rem;">APLICAR</button></div>
 
         <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.2); margin: 15px 0;">
 
         <p><strong>Personalizar Fuentes:</strong></p>
         <div style="margin-bottom: 15px; display: flex; gap: 15px; align-items: center;">
             <span>Modo de Fuentes:</span>
-            <button class="botonredondo bgris" id="btnModoFuente" style="width: 170px; height: 46px; font-size: 1rem;">
+            <button class="botonredondo bgris" id="botoncambiaestilo" style="width: 170px; height: 46px; font-size: 1rem;">
                 ${modoFuente === 'simplificado' ? 'SIMPLIFICADO' : 'AVANZADO'}
             </button>
         </div>
 
         <!-- Simplificado -->
-        <div id="panelFuentesSimplificado" style="display: ${modoFuente === 'simplificado' ? 'block' : 'none'}; margin-bottom: 20px;">
+        <div id="simplificadopanelestilo" style="display: ${modoFuente === 'simplificado' ? 'block' : 'none'}; margin-bottom: 20px;">
             <div style="display: flex; align-items: center; gap: 15px;">
                 <span>Fuente de textos:</span>
-                <div class="cuadro-marcador-retro" style="width: 220px; height: 40px; padding: 0 10px; display: flex; align-items: center; box-sizing: border-box;">
-                    <select id="selectFuenteGlobal" style="background: transparent; color: #fff; border: none; font-size: 14px; cursor: pointer; outline: none; width: 100%; font-family: inherit;">
-                        ${generarListaOpciones(fuenteGlobal)}
+                <div class="cuadrointerno" style="width: 220px; height: 40px; padding: 0 10px; display: flex; align-items: center; box-sizing: border-box;">
+                    <select id="globalselectorestilo" style="background: transparent; color: #fff; border: none; font-size: 14px; cursor: pointer; outline: none; width: 100%; font-family: inherit;">
+                        ${listaestilo(fuenteGlobal)}
                     </select>
                 </div>
             </div>
             <div style="display: flex; align-items: center; gap: 15px; margin-top: 12px;">
                 <span>Tamaño del texto:</span>
-                <div class="cuadro-marcador-retro" style="width: 100px; height: 40px; padding: 0 8px; display: flex; align-items: center; box-sizing: border-box;">
-                    <input type="number" id="tamanoFuenteGlobal" min="6" max="72" step="1" value="${localStorage.getItem('tamanoGlobal') || '14'}" aria-label="Tamaño general de fuente" style="width: 100%; min-width: 0; background: transparent; color: #fff; border: none; outline: none; box-shadow: none; font-size: 14px;">
+                <div class="cuadrointerno" style="width: 100px; height: 40px; padding: 0 8px; display: flex; align-items: center; box-sizing: border-box;">
+                    <input type="number" id="globaltamanoestilo" min="6" max="72" step="1" value="${localStorage.getItem('tamanoGlobal') || '14'}" aria-label="Tamaño general de fuente" style="width: 100%; min-width: 0; background: transparent; color: #fff; border: none; outline: none; box-shadow: none; font-size: 14px;">
                 </div>
-            <button type="button" class="botonredondo bgris" id="boldGlobalBtn" aria-pressed="${localStorage.getItem('boldGlobal') === 'true' ? 'true' : 'false'}" style="width: 68px; height: 40px; flex-shrink: 0; font-size: 12px;">N</button>
+            <button type="button" class="botonredondo bgris" id="globalbotonbold" aria-pressed="${localStorage.getItem('boldGlobal') === 'true' ? 'true' : 'false'}" style="width: 68px; height: 40px; flex-shrink: 0; font-size: 12px;">N</button>
             </div>
         </div>
 
         <!-- Avanzado -->
-        <div id="panelFuentesAvanzado" style="display: ${modoFuente === 'avanzado' ? 'block' : 'none'}; margin-bottom: 20px;">
+        <div id="avanzadopanelestilo" style="display: ${modoFuente === 'avanzado' ? 'block' : 'none'}; margin-bottom: 20px;">
             <div style="display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 480px;">
                 <!-- Textos -->
                 <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
                     <span style="width: 85px; flex-shrink: 0;">Textos:</span>
-                    <div class="cuadro-marcador-retro" style="flex: 1; min-width: 0; max-width: 190px; height: 40px; padding: 0 8px; display: flex; align-items: center; box-sizing: border-box;">
-                        <select id="selectFuenteTextos" aria-label="Fuente de texto normal" style="background: transparent; color: #fff; border: none; font-size: 14px; cursor: pointer; outline: none; width: 100%; min-width: 0; font-family: inherit;">
-                            ${generarListaOpciones(fuenteTextos)}
+                    <div class="cuadrointerno" style="flex: 1; min-width: 0; max-width: 190px; height: 40px; padding: 0 8px; display: flex; align-items: center; box-sizing: border-box;">
+                        <select id="textoselectorestilo" aria-label="Fuente de texto normal" style="background: transparent; color: #fff; border: none; font-size: 14px; cursor: pointer; outline: none; width: 100%; min-width: 0; font-family: inherit;">
+                            ${listaestilo(fuenteTextos)}
                         </select>
                     </div>
-                    <div class="cuadro-marcador-retro" style="width: 68px; flex-shrink: 0; height: 40px; padding: 0 6px; display: flex; align-items: center; box-sizing: border-box;">
-                        <input type="number" id="tamanoFuenteTextos" min="6" max="72" step="1" value="${localStorage.getItem('tamanoTextos') || '14'}" aria-label="Tamaño del texto normal" style="width: 100%; min-width: 0; background: transparent; color: #fff; border: none; outline: none; box-shadow: none; font-size: 14px;">
+                    <div class="cuadrointerno" style="width: 68px; flex-shrink: 0; height: 40px; padding: 0 6px; display: flex; align-items: center; box-sizing: border-box;">
+                        <input type="number" id="textotamanoestilo" min="6" max="72" step="1" value="${localStorage.getItem('tamanoTextos') || '14'}" aria-label="Tamaño del texto normal" style="width: 100%; min-width: 0; background: transparent; color: #fff; border: none; outline: none; box-shadow: none; font-size: 14px;">
                     </div>
-                    <button type="button" class="botonredondo bgris" id="boldTextosBtn" aria-pressed="${localStorage.getItem('boldTextos') === 'true' ? 'true' : 'false'}" style="width: 48px; height: 40px; flex-shrink: 0; font-size: 12px;">N</button>
+                    <button type="button" class="botonredondo bgris" id="textobotonbold" aria-pressed="${localStorage.getItem('boldTextos') === 'true' ? 'true' : 'false'}" style="width: 48px; height: 40px; flex-shrink: 0; font-size: 12px;">N</button>
                 </div>
                 <!-- Cuadros -->
                 <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
                     <span style="width: 85px; flex-shrink: 0;">Cuadros:</span>
-                    <div class="cuadro-marcador-retro" style="flex: 1; min-width: 0; max-width: 190px; height: 40px; padding: 0 8px; display: flex; align-items: center; box-sizing: border-box;">
-                        <select id="selectFuenteCuadros" aria-label="Fuente de texto de cuadro" style="background: transparent; color: #fff; border: none; font-size: 14px; cursor: pointer; outline: none; width: 100%; min-width: 0; font-family: inherit;">
-                            ${generarListaOpciones(fuenteCuadros)}
+                    <div class="cuadrointerno" style="flex: 1; min-width: 0; max-width: 190px; height: 40px; padding: 0 8px; display: flex; align-items: center; box-sizing: border-box;">
+                        <select id="cuadroselectorestilo" aria-label="Fuente de texto de cuadro" style="background: transparent; color: #fff; border: none; font-size: 14px; cursor: pointer; outline: none; width: 100%; min-width: 0; font-family: inherit;">
+                            ${listaestilo(fuenteCuadros)}
                         </select>
                     </div>
-                    <div class="cuadro-marcador-retro" style="width: 68px; flex-shrink: 0; height: 40px; padding: 0 6px; display: flex; align-items: center; box-sizing: border-box;">
-                        <input type="number" id="tamanoFuenteCuadros" min="6" max="72" step="1" value="${localStorage.getItem('tamanoCuadros') || '13'}" aria-label="Tamaño del texto de cuadro" style="width: 100%; min-width: 0; background: transparent; color: #fff; border: none; outline: none; box-shadow: none; font-size: 14px;">
+                    <div class="cuadrointerno" style="width: 68px; flex-shrink: 0; height: 40px; padding: 0 6px; display: flex; align-items: center; box-sizing: border-box;">
+                        <input type="number" id="cuadrotamanoestilo" min="6" max="72" step="1" value="${localStorage.getItem('tamanoCuadros') || '13'}" aria-label="Tamaño del texto de cuadro" style="width: 100%; min-width: 0; background: transparent; color: #fff; border: none; outline: none; box-shadow: none; font-size: 14px;">
                     </div>
-                    <button type="button" class="botonredondo bgris" id="boldCuadrosBtn" aria-pressed="${localStorage.getItem('boldCuadros') === 'true' ? 'true' : 'false'}" style="width: 48px; height: 40px; flex-shrink: 0; font-size: 12px;">N</button>
+                    <button type="button" class="botonredondo bgris" id="cuadrobotonbold" aria-pressed="${localStorage.getItem('boldCuadros') === 'true' ? 'true' : 'false'}" style="width: 48px; height: 40px; flex-shrink: 0; font-size: 12px;">N</button>
                 </div>
                 <!-- Botones -->
                 <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
                     <span style="width: 85px; flex-shrink: 0;">Botones:</span>
-                    <div class="cuadro-marcador-retro" style="flex: 1; min-width: 0; max-width: 190px; height: 40px; padding: 0 8px; display: flex; align-items: center; box-sizing: border-box;">
-                        <select id="selectFuenteBotones" aria-label="Fuente de texto de botón" style="background: transparent; color: #fff; border: none; font-size: 14px; cursor: pointer; outline: none; width: 100%; min-width: 0; font-family: inherit;">
-                            ${generarListaOpciones(fuenteBotones)}
+                    <div class="cuadrointerno" style="flex: 1; min-width: 0; max-width: 190px; height: 40px; padding: 0 8px; display: flex; align-items: center; box-sizing: border-box;">
+                        <select id="botonselectorestilo" aria-label="Fuente de texto de botón" style="background: transparent; color: #fff; border: none; font-size: 14px; cursor: pointer; outline: none; width: 100%; min-width: 0; font-family: inherit;">
+                            ${listaestilo(fuenteBotones)}
                         </select>
                     </div>
-                    <div class="cuadro-marcador-retro" style="width: 68px; flex-shrink: 0; height: 40px; padding: 0 6px; display: flex; align-items: center; box-sizing: border-box;">
-                        <input type="number" id="tamanoFuenteBotones" min="6" max="72" step="1" value="${localStorage.getItem('tamanoBotones') || '19.6'}" aria-label="Tamaño del texto de botón" style="width: 100%; min-width: 0; background: transparent; color: #fff; border: none; outline: none; box-shadow: none; font-size: 14px;">
+                    <div class="cuadrointerno" style="width: 68px; flex-shrink: 0; height: 40px; padding: 0 6px; display: flex; align-items: center; box-sizing: border-box;">
+                        <input type="number" id="botontamanoestilo" min="6" max="72" step="1" value="${localStorage.getItem('tamanoBotones') || '19.6'}" aria-label="Tamaño del texto de botón" style="width: 100%; min-width: 0; background: transparent; color: #fff; border: none; outline: none; box-shadow: none; font-size: 14px;">
                     </div>
-                    <button type="button" class="botonredondo bgris" id="boldBotonesBtn" aria-pressed="${localStorage.getItem('boldBotones') === 'true' ? 'true' : 'false'}" style="width: 48px; height: 40px; flex-shrink: 0; font-size: 12px;">N</button>
+                    <button type="button" class="botonredondo bgris" id="btnbotonbold" aria-pressed="${localStorage.getItem('boldBotones') === 'true' ? 'true' : 'false'}" style="width: 48px; height: 40px; flex-shrink: 0; font-size: 12px;">N</button>
                 </div>
             </div>
             <p style="font-size: 12px; color: #aaa; margin: 8px 0 0;">Cada fila permite elegir la fuente, ajustar su tamaño y activar o desactivar la negrita.</p>
         </div>
-        <div class="cuadro-marcador-retro" id="cajaMuestra" style="width: min(680px, 100%); margin-bottom: 20px; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 15px; height: auto;">
-            <p id="muestraTexto" style="margin: 0; font-size: 14px; text-align: left;">Vista previa:</p>
-            <div class="cuadro-relieve-salido" id="muestraCuadro" style="padding: 12px 20px; text-align: center; border-radius: 4px; font-size: 13px; font-weight: normal; min-width: 140px; box-sizing: border-box;">Texto en Cuadro</div>
-            <button class="botonredondo bgris" id="muestraBoton" style="width: 160px; height: 40px; font-size: 0.95rem; cursor: default; flex-shrink: 0;">Texto en Botón</button>
+        <div class="cuadrointerno" id="contenedorejemploestilo" style="width: min(680px, 100%); margin-bottom: 20px; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 15px; height: auto;">
+            <p id="textoejemploestilo" style="margin: 0; font-size: 14px; text-align: left;">Vista previa:</p>
+            <div class="cuadroexterno" id="cuadroejemploestilo" style="padding: 12px 20px; text-align: center; border-radius: 4px; font-size: 13px; font-weight: normal; min-width: 140px; box-sizing: border-box;">Texto en Cuadro</div>
+            <button class="botonredondo bgris" id="botonejemploestilo" style="width: 160px; height: 40px; font-size: 0.95rem; cursor: default; flex-shrink: 0;">Texto en Botón</button>
         </div>
         <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
-            <button class="botonredondo bgris" id="aplicarFuentesBtn" style="width: 160px; height: 50px; font-size: 1rem;">APLICAR</button>
+            <button class="botonredondo bgris" id="aplicartextoestilo" style="width: 160px; height: 50px; font-size: 1rem;">APLICAR</button>
             <button class="botonredondo bgris" id="botonfuentes" style="width: 160px; height: 50px; font-size: 1rem;">AGREGAR</button>
             <button class="botonredondo bgris" id="botongestionar" style="width: 160px; height: 50px; font-size: 1rem;">GESTIONAR</button>
         </div>
@@ -426,53 +477,53 @@ document.getElementById('contentBox').innerHTML = `
         <div style="display: flex; flex-direction: row; flex-wrap: wrap; gap: 20px; align-items: center; margin-bottom: 25px; width: 100%;">
             <div style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;">
                 <strong style="font-size: 15px;">Habilitar Controles:</strong>
-                <button class="botonredondo ${controlesHabilitados ? 'berde' : 'brojo'}" id="toggleControlesBtn" style="width: 160px; height: 50px; font-size: 0.95rem;">
+                <button class="botonredondo ${controlesHabilitados ? 'berde' : 'brojo'}" id="alternacontroles" style="width: 160px; height: 50px; font-size: 0.95rem;">
                     ${controlesHabilitados ? 'HABILITADO' : 'DESHABILITADO'}
                 </button>
             </div>
-            <div id="bloqueArchivosGestion" style="display: ${controlesHabilitados ? 'flex' : 'none'}; flex-direction: row; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
-                <button class="botonredondo berde" id="saveFileBtn" style="width: 160px; font-size: 0.85rem; height: 50px;">GUARDAR</button>
-                <button class="botonredondo bazul" id="loadFileBtn" style="width: 160px; font-size: 0.85rem; height: 50px;">CARGAR</button>
-                <button class="botonredondo bamarillo" id="defaultBtn" style="width: 160px; font-size: 0.85rem; height: 50px;">PREDETERMINADO</button>
+            <div id="bloquearchivosgestion" style="display: ${controlesHabilitados ? 'flex' : 'none'}; flex-direction: row; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+                <button class="botonredondo berde" id="guardarajustes" style="width: 160px; font-size: 0.85rem; height: 50px;">GUARDAR</button>
+                <button class="botonredondo bazul" id="cargarajustes" style="width: 160px; font-size: 0.85rem; height: 50px;">CARGAR</button>
+                <button class="botonredondo bamarillo" id="restaurarajustes" style="width: 160px; font-size: 0.85rem; height: 50px;">PREDETERMINADO</button>
             </div>
         </div>
 
-        <div id="wrapperControles" style="display: ${controlesHabilitados ? 'block' : 'none'};">
+        <div id="contenedorcontroles" style="display: ${controlesHabilitados ? 'block' : 'none'};">
             <p style="font-size: 14px; color: #aaa; margin-bottom: 15px;">Haz clic en un botón y presiona cualquier tecla para cambiarla:</p>
             <div class="controles-config" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 25px;">
                 
                 <!--Jugar Mano-->
                 <div style="display: flex; justify-content: space-between; width: 340px; align-items: center;">
                     <span>Jugar Mano:</span>
-                    <button class="botonredondo bgris" id="btnKeyPlay" style="width: 110px; height: 40px; font-size: 0.95rem; text-transform: uppercase;">${teclaJugar}</button>
+                    <button class="botonredondo bgris" id="controljugar" style="width: 110px; height: 40px; font-size: 0.95rem; text-transform: uppercase;">${teclaJugar}</button>
                 </div>
                 
                 <!--Descartar-->
                 <div style="display: flex; justify-content: space-between; width: 340px; align-items: center;">
                     <span>Descartar:</span>
-                    <button class="botonredondo bgris" id="btnKeyDiscard" style="width: 110px; height: 40px; font-size: 0.95rem; text-transform: uppercase;">${teclaDescartar}</button>
+                    <button class="botonredondo bgris" id="controldescartar" style="width: 110px; height: 40px; font-size: 0.95rem; text-transform: uppercase;">${teclaDescartar}</button>
                 </div>
                 
                 <!--Cancelar-->
                 <div style="display: flex; justify-content: space-between; width: 340px; align-items: center;">
                     <span>Deseleccionar todo (X):</span>
-                    <button class="botonredondo bgris" id="btnKeyCancel" style="width: 110px; height: 40px; font-size: 0.95rem; text-transform: uppercase;">${teclaCancelar}</button>
+                    <button class="botonredondo bgris" id="controlcancelar" style="width: 110px; height: 40px; font-size: 0.95rem; text-transform: uppercase;">${teclaCancelar}</button>
                 </div>
                 
                 <!--Ordenar-->
                 <div style="display: flex; justify-content: space-between; width: 340px; align-items: center;">
                     <span>Categoría / Palo:</span>
-                    <button class="botonredondo bgris" id="btnKeySort" style="width: 110px; height: 40px; font-size: 0.95rem; text-transform: uppercase;">${teclaOrdenar}</button>
+                    <button class="botonredondo bgris" id="controlordenar" style="width: 110px; height: 40px; font-size: 0.95rem; text-transform: uppercase;">${teclaOrdenar}</button>
                 </div>
                 
                 <!--Baraja-->
                 <div style="display: flex; justify-content: space-between; width: 340px; align-items: center;">
                     <span>Ver Baraja:</span>
-                    <button class="botonredondo bgris" id="btnKeyDeck" style="width: 110px; height: 40px; font-size: 0.95rem; text-transform: uppercase;">${teclaBaraja}</button>
+                    <button class="botonredondo bgris" id="controlbaraja" style="width: 110px; height: 40px; font-size: 0.95rem; text-transform: uppercase;">${teclaBaraja}</button>
                 </div>
             </div>
         </div>
-        <input type="file" id="hiddenFileInput" accept=".txt" style="display: none;">`;
+        <input type="file" id="archivoconfig" accept=".txt" style="display: none;">`;
 
     let fuenteGlobalTemp = fuenteGlobal;
     let fuenteBotonesTemp = fuenteBotones;
@@ -485,9 +536,9 @@ document.getElementById('contentBox').innerHTML = `
     let tamanoTextosTemp = localStorage.getItem('tamanoTextos') || '14';
     let tamanoCuadrosTemp = localStorage.getItem('tamanoCuadros') || '13';
     let tamanoCartasTemp = localStorage.getItem('tamanoCartas') || '20';
-    let tamanoPaloCartaTemp = localStorage.getItem('tamanoPaloCarta') || '24';
-    let anchoCartaTemp = localStorage.getItem('anchoCarta') || '76';
-    let altoCartaTemp = localStorage.getItem('altoCarta') || '112';
+    let tamanoPaloCartaTemp = localStorage.getItem('palotamanoestilo') || '24';
+    let anchoCartaTemp = localStorage.getItem('anchotamanocarta') || '76';
+    let altoCartaTemp = localStorage.getItem('altotamanocarta') || '112';
 
     let boldGlobalTemp = localStorage.getItem('boldGlobal') === 'true';
     let boldTextosTemp = localStorage.getItem('boldTextos') === 'true';
@@ -495,11 +546,11 @@ document.getElementById('contentBox').innerHTML = `
     let boldBotonesTemp = localStorage.getItem('boldBotones') === 'true';
     let boldCartasTemp = localStorage.getItem('boldCartas') !== 'false';
 
-        const actualizarCajaMuestra = () => {
-            const elementoTexto = document.getElementById('muestraTexto');
-            const elementoCuadro = document.getElementById('muestraCuadro');
-            const elementoBoton = document.getElementById('muestraBoton');
-            const elementoCarta = document.getElementById('muestraCarta');
+        const vistaejemploestilos = () => {
+            const elementoTexto = document.getElementById('textoejemploestilo');
+            const elementoCuadro = document.getElementById('cuadroejemploestilo');
+            const elementoBoton = document.getElementById('botonejemploestilo');
+            const elementoCarta = document.getElementById('cartaejemploestilo');
 
             if (modoFuente === 'simplificado') {
                 if (elementoTexto) {
@@ -559,9 +610,9 @@ document.getElementById('contentBox').innerHTML = `
         }
     };
 
-    actualizarCajaMuestra();
+    vistaejemploestilos();
 
-    const conectarCampoTamano = (id, obtenerValor, valorPredeterminado, minimo = 6, maximo = 72) => {
+    const tamañoestilo = (id, obtenerValor, valorPredeterminado, minimo = 6, maximo = 72) => {
         const campo = document.getElementById(id);
         if (!campo) return;
         campo.addEventListener('input', () => {
@@ -570,7 +621,7 @@ document.getElementById('contentBox').innerHTML = `
             const numero = Number(valor);
             if (!Number.isFinite(numero) || numero < minimo || numero > maximo) return;
             obtenerValor(numero.toString());
-            actualizarCajaMuestra();
+            vistaejemploestilos();
         });
         campo.addEventListener('change', () => {
             const numero = Number(campo.value);
@@ -581,180 +632,180 @@ document.getElementById('contentBox').innerHTML = `
                 campo.value = Math.min(maximo, Math.max(minimo, numero)).toString();
             }
             obtenerValor(campo.value);
-            actualizarCajaMuestra();
+            vistaejemploestilos();
         });
     };
-    conectarCampoTamano('tamanoFuenteGlobal', valor => {
+    tamañoestilo('globaltamanoestilo', valor => {
         tamanoGlobalTemp = valor;
         tamanoBotonesTemp = valor;
         tamanoTextosTemp = valor;
         tamanoCuadrosTemp = valor;
     }, '14');
 
-    conectarCampoTamano('tamanoFuenteBotones', valor => {
+    tamañoestilo('botontamanoestilo', valor => {
         tamanoBotonesTemp = valor;
     }, '19.6');
 
-    conectarCampoTamano('tamanoFuenteTextos', valor => {
+    tamañoestilo('textotamanoestilo', valor => {
         tamanoTextosTemp = valor;
     }, '14');
 
-    conectarCampoTamano('tamanoFuenteCuadros', valor => {
+    tamañoestilo('cuadrotamanoestilo', valor => {
         tamanoCuadrosTemp = valor;
     }, '13');
-    conectarCampoTamano('tamanoFuenteCartas', valor => {
+    tamañoestilo('cartatamanoestilo', valor => {
         tamanoCartasTemp = valor;
     }, '20', 8, 48);
 
-    const conectarDimensionCarta = (id, obtenerValor, predeterminado, minimo, maximo) => {
+    const tamañocarta = (id, obtenerValor, predeterminado, minimo, maximo) => {
         const campo = document.getElementById(id);
         if (!campo) return;
-        const aplicarDimension = () => {
+        const agregarcarta = () => {
             const numero = Number(campo.value);
             if (campo.value.trim() === '' || !Number.isFinite(numero)) campo.value = predeterminado;
             campo.value = String(Math.min(maximo, Math.max(minimo, Number(campo.value))));
             obtenerValor(campo.value);
-            actualizarCajaMuestra();
+            vistaejemploestilos();
         };
         campo.addEventListener('input', () => {
             const numero = Number(campo.value);
             if (campo.value.trim() === '' || !Number.isFinite(numero) || numero < minimo || numero > maximo) return;
             obtenerValor(campo.value);
-            actualizarCajaMuestra();
+            vistaejemploestilos();
         });
-        campo.addEventListener('change', aplicarDimension);
+        campo.addEventListener('change', agregarcarta);
     };
-    conectarDimensionCarta('anchoCarta', valor => { anchoCartaTemp = valor; }, '76', 50, 140);
-    conectarDimensionCarta('altoCarta', valor => { altoCartaTemp = valor; }, '112', 70, 200);
+    tamañocarta('anchotamanocarta', valor => { anchoCartaTemp = valor; }, '76', 50, 140);
+    tamañocarta('altotamanocarta', valor => { altoCartaTemp = valor; }, '112', 70, 200);
 
-    conectarCampoTamano('tamanoPaloCarta', valor => { tamanoPaloCartaTemp = valor; }, '24', 8, 64);
+    tamañoestilo('palotamanoestilo', valor => { tamanoPaloCartaTemp = valor; }, '24', 8, 64);
 
-    const selectorFuenteCartas = document.getElementById('selectFuenteCartas');
+    const selectorFuenteCartas = document.getElementById('cartaselectorestilo');
     if (selectorFuenteCartas) selectorFuenteCartas.onchange = evento => {
         fuenteCartasTemp = evento.target.value;
-        actualizarCajaMuestra();
+        vistaejemploestilos();
     };
-    const botonBoldCartas = document.getElementById('boldCartasBtn');
+    const botonBoldCartas = document.getElementById('cartabotonbold');
     if (botonBoldCartas) botonBoldCartas.onclick = () => {
         boldCartasTemp = !boldCartasTemp;
         botonBoldCartas.textContent = boldCartasTemp ? 'B' : 'N';
         botonBoldCartas.setAttribute('aria-pressed', String(boldCartasTemp));
-        actualizarCajaMuestra();
+        vistaejemploestilos();
     };
-    document.getElementById('btnModoFuente').onclick = () => {
+    document.getElementById('botoncambiaestilo').onclick = () => {
         modoFuente = modoFuente === 'simplificado' ? 'avanzado' : 'simplificado';
         localStorage.setItem('modoFuente', modoFuente);
-        document.getElementById('settingsBtn').click();
+        document.getElementById('accesoajustes').click();
     };
     if (modoFuente === 'simplificado') {
-        const selectorGlobal = document.getElementById('selectFuenteGlobal');
+        const selectorGlobal = document.getElementById('globalselectorestilo');
         if (selectorGlobal) {
             selectorGlobal.onchange = (e) => {
                 fuenteGlobalTemp = e.target.value;
                 fuenteBotonesTemp = fuenteGlobalTemp;
                 fuenteTextosTemp = fuenteGlobalTemp;
                 fuenteCuadrosTemp = fuenteGlobalTemp;
-                actualizarCajaMuestra();
+                vistaejemploestilos();
             };
-            const botonBoldGlobal = document.getElementById('boldGlobalBtn');
+            const botonBoldGlobal = document.getElementById('globalbotonbold');
             if (botonBoldGlobal) {
-                const actualizarEstado = () => {
+                const cambiarletranegrita = () => {
                     botonBoldGlobal.textContent = boldGlobalTemp ? 'B' : 'N';
                     botonBoldGlobal.setAttribute('aria-pressed', String(boldGlobalTemp));
                 };
-                actualizarEstado();
+                cambiarletranegrita();
                 botonBoldGlobal.onclick = () => {
                     boldGlobalTemp = !boldGlobalTemp;
-                    actualizarEstado();
-                    actualizarCajaMuestra();
+                    cambiarletranegrita();
+                    vistaejemploestilos();
                 };
             }
         }
     }
     else {
-        const selectorBotones = document.getElementById('selectFuenteBotones');
-        const selectorTextos = document.getElementById('selectFuenteTextos');
-        const selectorCuadros = document.getElementById('selectFuenteCuadros');
+        const selectorBotones = document.getElementById('botonselectorestilo');
+        const selectorTextos = document.getElementById('textoselectorestilo');
+        const selectorCuadros = document.getElementById('cuadroselectorestilo');
         if (selectorBotones) {
             selectorBotones.onchange = (e) => {
                 fuenteBotonesTemp = e.target.value;
-                actualizarCajaMuestra();
+                vistaejemploestilos();
             };
         }
         if (selectorTextos) {
             selectorTextos.onchange = (e) => {
                 fuenteTextosTemp = e.target.value;
-                actualizarCajaMuestra();
+                vistaejemploestilos();
             };
         }
         if (selectorCuadros) {
             selectorCuadros.onchange = (e) => {
                 fuenteCuadrosTemp = e.target.value;
-                actualizarCajaMuestra();
+                vistaejemploestilos();
             };
         }
         // Botón de negrita para textos
-        const botonBoldTextos = document.getElementById('boldTextosBtn');
+        const botonBoldTextos = document.getElementById('textobotonbold');
         if (botonBoldTextos) {
-            const actualizarEstado = () => {
+            const cambiarletranegrita = () => {
                 botonBoldTextos.textContent = boldTextosTemp ? 'B' : 'N';
                 botonBoldTextos.setAttribute('aria-pressed', String(boldTextosTemp));
             };
 
-            actualizarEstado();
+            cambiarletranegrita();
 
             botonBoldTextos.onclick = () => {
                 boldTextosTemp = !boldTextosTemp;
-                actualizarEstado();
-                actualizarCajaMuestra();
+                cambiarletranegrita();
+                vistaejemploestilos();
             };
         }
 
         // Botón de negrita para cuadros
-        const botonBoldCuadros = document.getElementById('boldCuadrosBtn');
+        const botonBoldCuadros = document.getElementById('cuadrobotonbold');
 
         if (botonBoldCuadros) {
-            const actualizarEstado = () => {
+            const cambiarletranegrita = () => {
                 botonBoldCuadros.textContent = boldCuadrosTemp ? 'B' : 'N';
                 botonBoldCuadros.setAttribute('aria-pressed', String(boldCuadrosTemp));
             };
 
-            actualizarEstado();
+            cambiarletranegrita();
 
             botonBoldCuadros.onclick = () => {
                 boldCuadrosTemp = !boldCuadrosTemp;
-                actualizarEstado();
-                actualizarCajaMuestra();
+                cambiarletranegrita();
+                vistaejemploestilos();
             };
         }
 
         // Botón de negrita para botones
-        const botonBoldBotones = document.getElementById('boldBotonesBtn');
+        const botonBoldBotones = document.getElementById('btnbotonbold');
 
         if (botonBoldBotones) {
-            const actualizarEstado = () => {
+            const cambiarletranegrita = () => {
                 botonBoldBotones.textContent = boldBotonesTemp ? 'B' : 'N';
                 botonBoldBotones.setAttribute('aria-pressed', String(boldBotonesTemp));
             };
-            actualizarEstado();
+            cambiarletranegrita();
             botonBoldBotones.onclick = () => {
                 boldBotonesTemp = !boldBotonesTemp;
-                actualizarEstado();
-                actualizarCajaMuestra();
+                cambiarletranegrita();
+                vistaejemploestilos();
             };
         }
     }
-    document.getElementById('aplicarCartasBtn').onclick = () => {
+    document.getElementById('aplicarcartaestilo').onclick = () => {
         localStorage.setItem('fuenteCartas', fuenteCartasTemp);
         localStorage.setItem('tamanoCartas', tamanoCartasTemp);
-        localStorage.setItem('tamanoPaloCarta', tamanoPaloCartaTemp);
-        localStorage.setItem('anchoCarta', anchoCartaTemp);
-        localStorage.setItem('altoCarta', altoCartaTemp);
+        localStorage.setItem('palotamanoestilo', tamanoPaloCartaTemp);
+        localStorage.setItem('anchotamanocarta', anchoCartaTemp);
+        localStorage.setItem('altotamanocarta', altoCartaTemp);
         localStorage.setItem('boldCartas', String(boldCartasTemp));
         alert('Configuración de cartas aplicada');
     };
 
-    document.getElementById('aplicarFuentesBtn').onclick = () => {
+    document.getElementById('aplicartextoestilo').onclick = () => {
         localStorage.setItem('fuenteGlobal', fuenteGlobalTemp);
         localStorage.setItem('fuenteBotones', fuenteBotonesTemp);
         localStorage.setItem('fuenteTextos', fuenteTextosTemp);
@@ -769,11 +820,11 @@ document.getElementById('contentBox').innerHTML = `
         localStorage.setItem('boldCuadros', String(boldCuadrosTemp));
         localStorage.setItem('boldBotones', String(boldBotonesTemp));
         localStorage.setItem('boldGlobal', String(boldGlobalTemp));
-        inyectarEstilosDinamicos();
+        agregarestilo();
         alert("Configuración de fuentes aplicada");
     };
-    const botonToggle = document.getElementById('toggleControlesBtn');
-    const capaControles = document.getElementById('wrapperControles');
+    const botonToggle = document.getElementById('alternacontroles');
+    const capaControles = document.getElementById('contenedorcontroles');
 
     if (botonToggle && capaControles) {
         botonToggle.onclick = () => {
@@ -789,29 +840,29 @@ document.getElementById('contentBox').innerHTML = `
                 botonToggle.className = 'botonredondo brojo';
                 capaControles.style.display = 'none';
             }
-            document.getElementById('settingsBtn').click();
+            document.getElementById('accesoajustes').click();
         };
     }
 
-    const deslizadorVolumen = document.getElementById('volSlider');
-    const etiquetaPorcentaje = document.getElementById('volPorcentaje');
+    const deslizadorVolumen = document.getElementById('volumencontrol');
+    const etiquetaPorcentaje = document.getElementById('porcentajevolumen');
     
     if (deslizadorVolumen && etiquetaPorcentaje) {
         deslizadorVolumen.oninput = (evento) => {
             const valorVolumen = evento.target.value;
             etiquetaPorcentaje.textContent = `${valorVolumen}%`;
             reproductorMusica.volume = valorVolumen / 100;
-            localStorage.setItem('volSlider', valorVolumen);
+            localStorage.setItem('volumencontrol', valorVolumen);
         };
     }
 
     if (controlesHabilitados) {
         const mapeoTeclas = [
-            { id: 'btnKeyPlay', llaveAlmacen: 'keyPlay' },
-            { id: 'btnKeyDiscard', llaveAlmacen: 'keyDiscard' },
-            { id: 'btnKeyCancel', llaveAlmacen: 'keyCancel' },
-            { id: 'btnKeySort', llaveAlmacen: 'keySort' },
-            { id: 'btnKeyDeck', llaveAlmacen: 'keyDeck' }
+            { id: 'controljugar', llaveAlmacen: 'keyPlay' },
+            { id: 'controldescartar', llaveAlmacen: 'keyDiscard' },
+            { id: 'controlcancelar', llaveAlmacen: 'keyCancel' },
+            { id: 'controlordenar', llaveAlmacen: 'keySort' },
+            { id: 'controlbaraja', llaveAlmacen: 'keyDeck' }
         ];
 
         mapeoTeclas.forEach(item => {
@@ -823,7 +874,7 @@ document.getElementById('contentBox').innerHTML = `
                 botonTecla.style.backgroundImage = "none";
                 botonTecla.style.backgroundColor = "#1f2e33";
 
-                const procesarCaptura = (eventoTeclado) => {
+                const recibircontrol = (eventoTeclado) => {
                     eventoTeclado.preventDefault();
                     let teclaDetectada = eventoTeclado.key;
                     if (eventoTeclado.code === 'Space') teclaDetectada = 'SPACE';
@@ -832,13 +883,13 @@ document.getElementById('contentBox').innerHTML = `
                     botonTecla.style.backgroundImage = "";
                     botonTecla.style.backgroundColor = "";
                     
-                    document.removeEventListener('keydown', procesarCaptura);
+                    document.removeEventListener('keydown', recibircontrol);
                 };
-                document.addEventListener('keydown', procesarCaptura);
+                document.addEventListener('keydown', recibircontrol);
             };
         });
 
-        document.getElementById('saveFileBtn').onclick = () => {
+        document.getElementById('guardarajustes').onclick = () => {
             const datosControles = {
                 keyPlay: localStorage.getItem('keyPlay') || 'Enter',
                 keyDiscard: localStorage.getItem('keyDiscard') || 'Backspace',
@@ -854,8 +905,8 @@ document.getElementById('contentBox').innerHTML = `
             URL.revokeObjectURL(linkDescarga.href);
         };
 
-        const selectorDeArchivo = document.getElementById('hiddenFileInput');
-        document.getElementById('loadFileBtn').onclick = () => selectorDeArchivo.click();
+        const selectorDeArchivo = document.getElementById('archivoconfig');
+        document.getElementById('cargarajustes').onclick = () => selectorDeArchivo.click();
         
         selectorDeArchivo.onchange = (evento) => {
             const archivoCargado = evento.target.files[0];
@@ -869,7 +920,7 @@ document.getElementById('contentBox').innerHTML = `
                         localStorage.setItem(llave, jsonControles[llave]);
                     }
                     alert("¡Controles cargados de manera exitosa!");
-                    document.getElementById('settingsBtn').click();
+                    document.getElementById('accesoajustes').click();
                 } catch (error) {
                     alert("Error: El archivo de controles no es válido.");
                 }
@@ -877,7 +928,7 @@ document.getElementById('contentBox').innerHTML = `
             lectorArchivos.readAsText(archivoCargado);
         };
 
-        document.getElementById('defaultBtn').onclick = () => {
+        document.getElementById('restaurarajustes').onclick = () => {
             localStorage.setItem('keyPlay', 'Enter');
             localStorage.setItem('keyDiscard', 'Backspace');
             localStorage.setItem('keyCancel', 'SPACE');
@@ -896,9 +947,9 @@ document.getElementById('contentBox').innerHTML = `
             localStorage.setItem('tamanoTextos', '14');
             localStorage.setItem('tamanoCuadros', '13');
             localStorage.setItem('tamanoCartas', '20');
-            localStorage.setItem('tamanoPaloCarta', '24');
-            localStorage.setItem('anchoCarta', '76');
-            localStorage.setItem('altoCarta', '112');
+            localStorage.setItem('palotamanoestilo', '24');
+            localStorage.setItem('anchotamanocarta', '76');
+            localStorage.setItem('altotamanocarta', '112');
 
             localStorage.setItem('boldGlobal', 'false');
             localStorage.setItem('boldTextos', 'false');
@@ -907,47 +958,47 @@ document.getElementById('contentBox').innerHTML = `
             localStorage.setItem('boldCartas', 'true');
 
             alert("Configuraciones restablecidas a los valores de fábrica.");
-            document.getElementById('settingsBtn').click();
+            document.getElementById('accesoajustes').click();
         };
     }
 };
 
 document.addEventListener('click', (e) => {
     if (e.target && e.target.id === 'botonfuentes') {
-        const modalFuentes = document.getElementById('fuentesavanzado');
+        const modalFuentes = document.getElementById('avanzadoestilo');
         if (modalFuentes) modalFuentes.classList.add('open');
     }
-    if (e.target && e.target.id === 'botoncerrarfuentes') {
-        const modalFuentes = document.getElementById('fuentesavanzado');
+    if (e.target && e.target.id === 'botoncerrarestilos') {
+        const modalFuentes = document.getElementById('avanzadoestilo');
         if (modalFuentes) {
             modalFuentes.classList.remove('open');
-            limpiarCamposModalFuentes();
+            limpiarcampoestilo();
         }
     }
 });
 
 document.addEventListener('click', (e) => {
-    if (!e.target || !e.target.classList.contains('btnpestaña')) return;
+    if (!e.target || !e.target.classList.contains('btnpestana')) return;
     
-    document.querySelectorAll('.btnpestaña').forEach(btn => btn.classList.remove('activa'));
+    document.querySelectorAll('.btnpestana').forEach(btn => btn.classList.remove('activa'));
     document.querySelectorAll('.seccionfuente').forEach(panel => panel.style.display = 'none');
     
     e.target.classList.add('activa');
-    if (e.target.id === 'pestañaarchivo') document.getElementById('panelarchivo').style.display = 'block';
-    if (e.target.id === 'pestañaembed') document.getElementById('panelembed').style.display = 'block';
-    if (e.target.id === 'pestañaimportar') document.getElementById('panelimportar').style.display = 'block';
+    if (e.target.id === 'pestanaarchivo') document.getElementById('archivopanel').style.display = 'block';
+    if (e.target.id === 'pestanaembed') document.getElementById('embedpanel').style.display = 'block';
+    if (e.target.id === 'pestanaimportar') document.getElementById('importarpanel').style.display = 'block';
 });
 
 document.addEventListener('click', (e) => {
-    if (e.target && e.target.id === 'botoningresarfuente') {
-        const inputArchivo = document.getElementById('ingresearchivofuente');
+    if (e.target && e.target.id === 'botonagregarestilo') {
+        const inputArchivo = document.getElementById('agregararchivoestilo');
         if (inputArchivo) inputArchivo.click();
     }
 });
 
 document.addEventListener('change', (e) => {
-    if (e.target && e.target.id === 'ingresearchivofuente') {
-        const botonArchivo = document.getElementById('botoningresarfuente');
+    if (e.target && e.target.id === 'agregararchivoestilo') {
+        const botonArchivo = document.getElementById('botonagregarestilo');
         if (botonArchivo && e.target.files[0]) {
             botonArchivo.textContent = e.target.files[0].name.toUpperCase();
         }
@@ -955,8 +1006,8 @@ document.addEventListener('change', (e) => {
 });
 
 document.addEventListener('click', async (e) => {
-    if (e.target && e.target.id === 'botonfuentenueva') {
-        const inputNombre = document.getElementById('ingresenombrefuente');
+    if (e.target && e.target.id === 'nuevoestiloboton') {
+        const inputNombre = document.getElementById('agreganombrestilo');
         const nuevonombrefuente = inputNombre ? inputNombre.value.trim() : '';
         
         if (!nuevonombrefuente) {
@@ -967,18 +1018,18 @@ document.addEventListener('click', async (e) => {
         let tipometodo = '';
         let datofuente = '';
 
-        if (document.getElementById('panelarchivo').style.display === 'block') {
+        if (document.getElementById('archivopanel').style.display === 'block') {
             tipometodo = 'archivo';
-            const fileInput = document.getElementById('ingresearchivofuente');
+            const fileInput = document.getElementById('agregararchivoestilo');
             if (!fileInput || !fileInput.files[0]) {
                 alert("Error: Selecciona un archivo de tipografía (.ttf, .otf, .woff).");
                 return;
             }
-            datofuente = await convertirArchivoABase64(fileInput.files[0]);
+            datofuente = await codificafuentearchivo(fileInput.files[0]);
         } 
-        else if (document.getElementById('panelembed').style.display === 'block') {
+        else if (document.getElementById('embedpanel').style.display === 'block') {
             tipometodo = 'embed';
-            const txtEmbed = document.getElementById('textoembed').value;
+            const txtEmbed = document.getElementById('codigoembed').value;
             const regexHref = /href=["']([^"']+)["']/i;
             const coincidencia = txtEmbed.match(regexHref);
             if (!coincidencia || !coincidencia[1]) {
@@ -987,9 +1038,9 @@ document.addEventListener('click', async (e) => {
             }
             datofuente = coincidencia[1];
         } 
-        else if (document.getElementById('panelimportar').style.display === 'block') {
+        else if (document.getElementById('importarpanel').style.display === 'block') {
             tipometodo = 'import';
-            const textoImport = document.getElementById('textoimport').value.trim();
+            const textoImport = document.getElementById('textoimportar').value.trim();
             if (!textoImport) {
                 alert("Error: Debes ingresar una URL o un código @import válido.");
                 return;
@@ -1032,14 +1083,14 @@ document.addEventListener('click', async (e) => {
         }
         localStorage.setItem('ordenFuentes', JSON.stringify(ordenFuentesActual));
         alert(`¡Fuente "${nuevonombrefuente}" registrada con éxito!`);
-        document.getElementById('fuentesavanzado').classList.remove('open');
-        limpiarCamposModalFuentes();
-        cargarFuentesExternasEnMemoria();
-        document.getElementById('settingsBtn').click();
+        document.getElementById('avanzadoestilo').classList.remove('open');
+        limpiarcampoestilo();
+        recargarexternoestilo();
+        document.getElementById('accesoajustes').click();
     }
 });
 
-function convertirArchivoABase64(file) {
+function codificafuentearchivo(file) {
     return new Promise((resolve, reject) => {
         const lector = new FileReader();
         lector.onload = () => resolve(lector.result);
@@ -1048,17 +1099,17 @@ function convertirArchivoABase64(file) {
     });
 }
 
-function limpiarCamposModalFuentes() {
-    if (document.getElementById('ingresenombrefuente')) document.getElementById('ingresenombrefuente').value = '';
-    if (document.getElementById('textoembed')) document.getElementById('textoembed').value = '';
-    if (document.getElementById('textoimport')) document.getElementById('textoimport').value = '';
-    if (document.getElementById('ingresearchivofuente')) document.getElementById('ingresearchivofuente').value = '';
-    const btnArchivo = document.getElementById('botoningresarfuente');
+function limpiarcampoestilo() {
+    if (document.getElementById('agreganombrestilo')) document.getElementById('agreganombrestilo').value = '';
+    if (document.getElementById('codigoembed')) document.getElementById('codigoembed').value = '';
+    if (document.getElementById('textoimportar')) document.getElementById('textoimportar').value = '';
+    if (document.getElementById('agregararchivoestilo')) document.getElementById('agregararchivoestilo').value = '';
+    const btnArchivo = document.getElementById('botonagregarestilo');
     if (btnArchivo) btnArchivo.textContent = 'SELECCIONAR ARCHIVO';
 }
 
 
-function cargarFuentesExternasEnMemoria() {
+function recargarexternoestilo() {
     const listaFuentesExternas =
         JSON.parse(localStorage.getItem('fuentesexternas')) || [];
 
@@ -1092,7 +1143,7 @@ function cargarFuentesExternasEnMemoria() {
         }
     });
 }
-cargarFuentesExternasEnMemoria();
+recargarexternoestilo();
 
 document.addEventListener('click', (e) => {
     const botonGestionar = e.target.closest('#botongestionar');
@@ -1100,24 +1151,24 @@ document.addEventListener('click', (e) => {
 
     if (botonGestionar) {
         e.preventDefault();
-        const modalGestion = document.getElementById('gestionfuentes');
+        const modalGestion = document.getElementById('gestionestilo');
         if (modalGestion) {
             modalGestion.classList.add('open');
-            renderizarListaGestionar();
+            listagestionarfuente();
         }
     }
 
     if (botonCerrarGestion) {
         e.preventDefault();
-        const modalGestion = document.getElementById('gestionfuentes');
+        const modalGestion = document.getElementById('gestionestilo');
         if (modalGestion) {
             modalGestion.classList.remove('open');
         }
     }
 });
 
-function renderizarListaGestionar() {
-    const contenedorLista = document.getElementById('listafuentesgestionar');
+function listagestionarfuente() {
+    const contenedorLista = document.getElementById('listagestionestilo');
     if (!contenedorLista) return;
 
     contenedorLista.innerHTML = '';
@@ -1153,7 +1204,7 @@ function renderizarListaGestionar() {
     if (fuentesOrdenadas.length === 0) {
         contenedorLista.innerHTML = `
             <p style="color: #667078; text-align: center; font-style: italic; margin: 30px 0;">
-                No hay tipografías instaladas para administrar.
+                No hay tipografías instaladas para administrar
             </p>
         `;
         return;
@@ -1162,7 +1213,7 @@ function renderizarListaGestionar() {
     fuentesOrdenadas.forEach((fuente, indice) => {
         const fila = document.createElement('div');
 
-        fila.className = 'cuadro-marcador-retro';
+        fila.className = 'cuadrointerno';
 
         fila.style.display = 'flex';
         fila.style.flexDirection = 'row';
@@ -1187,7 +1238,7 @@ function renderizarListaGestionar() {
                     color: #667078;
                     font-size: 9px;
                     text-transform: uppercase;
-                ">${fuente.base ? 'FUENTE BASE' : 'FUENTE EXTERNA'}</span>
+                ">${fuente.base ? 'Base' : 'Externo'}</span>
 
             </div>
 
@@ -1217,24 +1268,13 @@ function renderizarListaGestionar() {
                 ${
                     fuente.base
                     ? `
-                        <button
-                            class="botonredondo bgris"
-                            disabled
-                            style="width: 65px; height: 28px; font-size: 0.75rem; border-radius: 4px; padding: 0;"
-                        >NOMBRE</button>
-
-                        <button
-                            class="botonredondo bgris"
-                            disabled
-                            style="width: 55px; height: 28px; font-size: 0.75rem; border-radius: 4px; padding: 0;"
-                        >BORRAR</button>
                     `
                     : `
                         <button
                             class="botonredondo bamarillo btn-renombrar-fuente"
                             data-id="${fuente.id}"
                             style="width: 65px; height: 28px; font-size: 0.75rem; border-radius: 4px; padding: 0;"
-                        >CAMBIAR NOMBRE</button>
+                        >NOMBRE</button>
 
                         <button
                             class="botonredondo brojo btn-borrar-fuente"
@@ -1297,9 +1337,9 @@ document.addEventListener('click', (e) => {
             JSON.stringify(ordenFuentesActual)
         );
 
-        renderizarListaGestionar();
+        listagestionarfuente();
 
-        document.getElementById('settingsBtn').click();
+        document.getElementById('accesoajustes').click();
         return;
     }
 
@@ -1334,9 +1374,9 @@ document.addEventListener('click', (e) => {
                 JSON.stringify(listaFuentes)
             );
 
-            renderizarListaGestionar();
+            listagestionarfuente();
 
-            document.getElementById('settingsBtn').click();
+            document.getElementById('accesoajustes').click();
         }
 
         return;
@@ -1380,9 +1420,9 @@ document.addEventListener('click', (e) => {
                 JSON.stringify(ordenFuentesActual)
             );
 
-            renderizarListaGestionar();
+            listagestionarfuente();
 
-            document.getElementById('settingsBtn').click();
+            document.getElementById('accesoajustes').click();
         }
 
         return;

@@ -4,150 +4,180 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#2f3a3c">
-  <meta name="mobile-web-app-capable" content="yes">
-  <title>Balan 0.6.4 DX</title>
+  <title>Balan 0.7</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" type="image/png" href="Images/lbalanpest.png">
-  <link rel="manifest" href="../manifest.webmanifest">
 </head>
 
 <body class="fgame">
-  <audio id="gameMusic" loop>
+  <audio id="audiopartida" loop>
   </audio>
-  <audio id="gameOverMusic" preload="auto"></audio>
+  <audio id="audioderrota" preload="auto"></audio>
+  <audio id="audiovictoria" preload="auto"></audio>
+  <audio id="audiorondacompleta" preload="auto"></audio>
 
   <div id="pantallacarga">
     <img class="logocarga" src="Images/lbalan.png" alt="Logo Balan">
-    <div id="texto-carga">CARGANDO PARTIDA... <span id="contador">0%</span></div>
-    <progress id="barra-progreso" value="0" max="100"></progress>
-    <div id="mensaje-inicio">
+    <div id="muestratextocarga">CARGANDO PARTIDA... <span id="contador">0%</span></div>
+    <progress id="muestrabarracarga" value="0" max="100"></progress>
+    <div id="muestrainiciarcarga">
       PRESIONE CUALQUIER BOTÓN PARA JUGAR
     </div>
   </div>
-  <div id="tu-juego-establecido" class="fondojuego">
+  <div id="tableropartida" class="fondojuego">
     <div class="app">
-      <div class="panel" id="infoPanel">
+      <div class="panel" id="panelmarcador">
         <div class="row">
-          <div class="visor-estatico-hueco visor-ancho" id="nivelBox">Ronda 1</div>
+          <div class="progresoderonda" aria-label="Progreso de rondas">
+            <span>Ronda:</span>
+            <div class="visorenhueco numeroderonda" id="rondanivel">1</div>
+            <span id="limiterondas">/10</span>
+          </div>
         </div>
         <div class="row hand-headings" aria-hidden="true">
           <div>Nombre:</div>
           <div>Nivel:</div>
         </div>
         <div class="row hand-values">
-          <div class="visor-estatico-hueco hand-name-box" id="jugadaBox"></div>
-          <div class="visor-estatico-hueco hand-level-box" id="playLevelBox"></div>
+          <div class="visorenhueco cuadrodenombre" id="nombrejugada"></div>
+          <div class="visorenhueco cuadrodenivel" id="niveljugada"></div>
         </div>
           <div class="row">
-            <div class="visor-incrustado-9c bazul" id="valorBox"></div>
-            <div class="x-symbol">X</div>
-            <div class="visor-incrustado-9c brojo" id="multiBox"></div>
+            <div class="visorincrusto bazul" id="fichasjugada"></div>
+            <div class="dosmiloncex">X</div>
+            <div class="visorincrusto brojo" id="multiplicadorjugada"></div>
           </div>
           <div class="row">
-            <div class="score-label">Puntaje de la jugada</div>
+            <div class="cuadrodepuntaje">Puntaje de la jugada</div>
           </div>
           <div class="row">
-            <div class="visor-estatico-hueco visor-chico result-current" id="resultCurrent"></div>
+            <div class="visorenhueco visordechico actualresultado" id="resultadopuntaje"></div>
           </div>
           <div class="row">
-            <div class="score-label">Puntaje total</div>
+            <div class="cuadrodepuntaje">Puntaje total</div>
           </div>
           <div class="row">
-            <div class="visor-estatico-hueco visor-principal" id="totalBox">0</div>
+            <div class="visorenhueco visorprincipal" id="puntajetotal">0</div>
           </div>
           <div class="row">
-            <div class="visor-estatico-hueco visor-ancho" id="goalBox" style="font-size: 0.85rem;">300</div>
+            <div class="visorenhueco visordeancho" id="puntajeobjetivo" style="font-size: 0.85rem;">300</div>
           </div>
-          <div class="row limits-headings" aria-hidden="true">
+          <div class="row encabezalimites" aria-hidden="true">
             <div>Jugadas</div>
             <div>Descartes</div>
           </div>
           <div class="row limits-values">
-            <div class="visor-estatico-hueco visor-chico t-azul" id="playsBox" aria-label="Jugadas restantes">4</div>
-            <div class="visor-estatico-hueco visor-chico t-rojo" id="discardsBox" aria-label="Descartes restantes">3</div>
+            <div class="visorenhueco visordechico textoazul" id="jugadadisponible" aria-label="Jugadas restantes">4</div>
+            <div class="visorenhueco visordechico textorojo" id="descartedisponible" aria-label="Descartes restantes">3</div>
           </div>
-          <div class="row tokens-display">
+          <div class="row contadormonedas">
             <span>Tokens:</span>
-            <div class="visor-estatico-hueco visor-chico t-amarillo" id="tokensBox" aria-label="Tokens disponibles">4</div>
+            <div class="visorenhueco visordechico textoamarillo" id="cantidadtoken" aria-label="Tokens disponibles">4</div>
           </div>
           <div class="row">
-            <div class="visor-estatico-hueco visor-ancho" id="timerBox">Tiempo: 00:00</div>
+            <div class="visorenhueco visordeancho" id="tiempopartida">Tiempo: 00:00.000</div>
           </div>
         </div>
         <div class="board">
-          <div id="gameplayArea">
-            <div class="played-area" id="playedArea" aria-live="polite"></div>
-            <div class="hand" id="hand" aria-label="Mano del jugador"></div>
+          <div id="zonajuego">
+            <div class="played-area" id="zonajugada" aria-live="polite"></div>
+            <div class="zonamano" id="zonamano" aria-label="Mano del jugador"></div>
             <div class="controls">
-              <button id="cancelSelect" class="boton-tablero-ovalado brojo w-x">X</button>
-              <button id="playBtn" class="boton-tablero-ovalado bazul w-jugar">Jugar</button>
-              <button id="discardBtn" class="boton-tablero-ovalado brojo w-descartar">Descartar</button>
-              <button id="addCardBtn" class="boton-tablero-ovalado bgris w-carta" hidden aria-hidden="true" tabindex="-1">+ Carta</button>
-              <button id="sortBtn" class="boton-tablero-ovalado bgris w-categoria">Categoria</button>
-              <button id="deckBtn" class="boton-tablero-ovalado bgris w-baraja">Baraja</button>
+              <button id="cancelarseleccion" class="botonredondodejuego brojo">X</button>
+              <button id="ejecutajugada" class="botonredondodejuego bazul">Jugar</button>
+              <button id="ejecutadescarte" class="botonredondodejuego brojo">Descartar</button>
+              <button id="agregacarta" class="botonredondodejuego bgris" hidden aria-hidden="true" tabindex="-1">+ Carta</button>
+              <button id="botonordenar" class="botonredondodejuego bamarillo">Categoria</button>
+              <button id="botonbaraja" class="botonredondodejuego bamarillo">Baraja</button>
             </div>
-            <div class="info" id="info"></div>
+            <div class="panelinformacion" id="panelinformacion"></div>
           </div>
-          <section class="cuadro-relieve-salido level-complete-panel" id="levelCompletePanel" hidden aria-live="polite">
-            <h2 id="levelCompleteTitle">¡Ronda 1 completada!</h2>
+          <section class="cuadroexterno paneldencompletado" id="panelrondacompleta" hidden aria-live="polite">
+            <h2 id="titulorondacompleta">¡Ronda 1 completada!</h2>
             <hr>
-            <p id="rewardObjective"></p>
-            <p id="rewardRemainingPlays"></p>
-            <p id="rewardRemainingDiscards"></p>
+            <p id="objetivorecompensa"></p>
+            <p id="jugadarecompensa"></p>
+            <p id="descarterecompensa"></p>
             <hr>
-            <p id="rewardPlays"></p>
-            <p id="rewardBase"></p>
-            <p id="rewardTime"></p>
+            <p id="puntajeronda"></p>
+            <p id="puntajeanterior"></p>
+            <p id="tiemporecompensa"></p>
             <hr>
-            <h3 id="rewardTokens">Tokens conseguidos: 0</h3>
-            <button id="continueBtn" class="botonredondo bgris">CONTINUAR</button>
+            <h3 id="tokenrecompensa">Tokens conseguidos: 0</h3>
+            <button id="botoncontinuar" class="botonredondo bamarillo">CONTINUAR</button>
           </section>
-          <section class="cuadro-relieve-salido store-panel" id="storePanel" hidden aria-labelledby="storeTitle">
-            <h2 id="storeTitle">TIENDA</h2>
-            <div class="store-layout">
-              <aside class="store-actions">
-                <button id="rerollBtn" class="botonredondo bgris">REROLL</button>
-                <p class="store-cost" id="rerollCostLabel"></p>
-                <button id="buyUpgradeBtn" class="botonredondo bazul" disabled>COMPRAR</button>
-                <p id="storeDescription">Selecciona una carta para ver su efecto.</p>
-                <button id="nextRoundBtn" class="botonredondo berde">SIGUIENTE RONDA</button>
-              </aside>
-              <div class="upgrade-offers" id="upgradeOffers" aria-label="Mejoras disponibles"></div>
+          <section class="cuadroexterno paneldetienda" id="paneltienda" hidden aria-labelledby="titulotienda">
+            <h2 id="titulotienda">TIENDA</h2>
+            <div class="layoutdetienda">
+              <div class="ofertasdetienda">
+                <div class="ofertademejoras" id="ofertamejora" aria-label="Mejoras disponibles"></div>
+                <p class="descripciondetienda" id="descripciontienda">Selecciona una carta para ver su efecto.</p>
+              </div>
+              <div class="accionesdetienda">
+                <div class="accionesgrupotienda">
+                  <button id="repetiroferta" class="botonredondo bamarillo">REROLL</button>
+                  <p class="costedecompra" id="costerepetir"></p>
+                </div>
+                <div class="accionesgrupotienda">
+                  <button id="compramejora" class="botonredondo bazul" disabled>COMPRAR</button>
+                  <p class="costedecompra" id="costemejora">Coste:</p>
+                </div>
+                <button id="siguienteronda" class="botonredondo brojo">SIGUIENTE RONDA</button>
+              </div>
             </div>
           </section>
-          <section class="cuadro-relieve-salido level-complete-panel game-over-panel" id="gameOverPanel" hidden aria-labelledby="gameOverTitle" aria-live="polite">
-            <h2 id="gameOverTitle">PARTIDA FINALIZADA: DERROTA</h2>
+          <section class="cuadroexterno paneldencompletado paneldegover" id="panelderrota" hidden aria-labelledby="tituloderrota" aria-live="polite">
+            <h2 id="tituloderrota">HAS PERDIDO</h2>
+            <p>Diles a tus padres que no volveras a casa</p>
             <hr>
-            <p id="gameOverLevel"></p>
-            <p id="gameOverObjective"></p>
-            <p id="gameOverBase"></p>
-            <p id="gameOverScore"></p>
-            <p id="gameOverTotal"></p>
-            <p id="gameOverDifference"></p>
-            <p id="gameOverTime"></p>
+            <p id="rondaderrota"></p>
+            <p id="objetivoderrota"></p>
+            <p id="puntajeanteriorderrota"></p>
+            <p id="puntajerondaactual"></p>
+            <p id="puntajetotalderrota"></p>
+            <p id="diferenciaobjetivo"></p>
+            <p id="tiempoderrota"></p>
+            <p id="tiempototalderrota"></p>
+            <p id="jugadasderrota"></p>
+            <p id="descartesderrota"></p>
+            <p id="mejorjugadaderrota"></p>
             <hr>
-            <div class="game-over-actions">
-              <button id="restartBtn" class="botonredondo bazul">VOLVER A JUGAR</button>
-              <button id="mainMenuBtn" class="botonredondo brojo">MENU PRINCIPAL</button>
+            <div class="activargover">
+              <button id="reiniciarpartida" class="botonredondo bazul">VOLVER A JUGAR</button>
+              <button id="accesomenu" class="botonredondo brojo">MENU PRINCIPAL</button>
+            </div>
+          </section>
+          <section class="cuadroexterno paneldencompletado victory-panel" id="panelvictoria" hidden aria-labelledby="titulovictoria" aria-live="polite">
+            <h2 id="titulovictoria">¡Victoria!</h2>
+            <hr>
+            <p id="victoriarondas">Completaste las 10 rondas.</p>
+            <p id="victoriapuntaje"></p>
+            <p id="victoriatiempo"></p>
+            <p id="victoriajugadas"></p>
+            <p id="victoriadescartes"></p>
+            <p id="victoriamejorjugada"></p>
+            <hr>
+            <div class="activargover">
+              <button id="reiniciardesdevictoria" class="botonredondo bazul">VOLVER A JUGAR</button>
+              <button id="infinito" class="botonredondo berde" hidden>INFINITO</button>
+              <button id="menudesdevictoria" class="botonredondo brojo">MENU PRINCIPAL</button>
             </div>
           </section>
         </div>
-        <div class="modal-back" id="modal" role="dialog" aria-modal="true" aria-labelledby="deckTitle" aria-hidden="true">
-          <div class="modal cuadro-relieve-salido deck-modal" role="document">
-            <h2 class="deck-title" id="deckTitle">BARAJA</h2>
+        <div class="modal-back" id="ventanabaraja" role="dialog" aria-modal="true" aria-labelledby="titulobaraja" aria-hidden="true">
+          <div class="modal cuadroexterno deck-modal" role="document">
+            <h2 class="deck-title" id="titulobaraja">BARAJA</h2>
             <div class="toggles">
-              <button id="viewActual" class="botonredondo bazul">BARAJA ACTUAL</button>
-              <button id="viewFull" class="botonredondo bgris">BARAJA COMPLETA</button>
+              <button id="vistaactual" class="botonredondo bazul">BARAJA ACTUAL</button>
+              <button id="vistacompleta" class="botonredondo bazul">BARAJA COMPLETA</button>
             </div>
-            <div id="deckView"></div>
+            <div id="contenidobaraja"></div>
             <p class="deck-legend"><span class="deck-legend-hand">Borde azul: en mano</span><span>Opaca: descartada</span></p>
-            <button class="botonredondo brojo" id="closeModal">CERRAR</button>
+            <button class="botonredondo brojo" id="cerrarbaraja">CERRAR</button>
           </div>
         </div>
       </div>
-  <script src="../pwa-register.js"></script>
-  <script src="aviva-pastoral.js"></script>
+  <script src="avivapastoral.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

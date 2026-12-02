@@ -3,13 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#2f3a3c">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>Balan 0.6.4 DX</title>
+    <title>Balan 0.7</title>
     <link rel="icon" type="image/png" href="Data/Images/lbalanpest.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="Data/Images/app-icon-192.png">
-    <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="Data/styles.css">
 </head>
 <body class="fmenu">
@@ -17,43 +12,43 @@
     </audio>
     <div id="pantallacarga">
         <img class="logocarga" src="Data/Images/lbalan.png" alt="Logo Balan">
-        <div id="texto-carga">Cargando: <span id="contador">0%</span></div>
-        <progress id="barra-progreso" value="0" max="100"></progress>
-        <div id="mensaje-inicio">
+        <div id="muestratextocarga">Cargando: <span id="contador">0%</span></div>
+        <progress id="muestrabarracarga" value="0" max="100"></progress>
+        <div id="muestrainiciarcarga">
             PRESIONE CUALQUIER BOTÓN PARA INICIAR
         </div>
     </div>
-    <div id="tu-menu-establecido">
+    <div id="menuprincipalfuente">
         <div class="menu-container">
             <div class="title-area">
                 <img class="logo-menu" src="Data//Images/lbalan.png" alt="BALAN">
                 <p>.HTML</p>
             </div>
             <div class="menu-buttons">
-                <button class="botonredondo bazul" id="playBtn">JUGAR</button>
-                <button class="botonredondo bamarillo" id="settingsBtn">AJUSTES</button>
-                <button class="botonredondo berde" id="creditsBtn">CRÉDITOS</button>
+                <button class="botonredondo bazul" id="accesojuego">JUGAR</button>
+                <button class="botonredondo bamarillo" id="accesoajustes">AJUSTES</button>
+                <button class="botonredondo berde" id="accesocreditos">CRÉDITOS</button>
             </div>
 
             <div class="footer">
-                <p>BETA 0.6.4 DX @AlanContDraw</p>
+                <p>0.7 @AlanContDraw</p>
             </div>
         </div>
-        <div class="content-panel" id="contentPanel">
-            <div class="content-box panel-bienvenida-limpio" id="contentBox">
+        <div class="content-panel" id="contenedorexterior">
+            <div class="content-box bienvenidap" id="contenedorinterior">
                 <h2>Bienvenido a Balan</h2>
-                <p>Selecciona una opción del menú.</p>
+                <p>Selecciona una opción del menú</p>
             </div>
         </div>
     </div>
-    <div class="modalfuentesback" id="fuentesavanzado" role="dialog" aria-hidden="true">
-        <div class="modalfuentes cuadro-relieve-salido">
+    <div class="modalfuentesback" id="avanzadoestilo" role="dialog" aria-hidden="true">
+        <div class="modalfuentes cuadroexterno">
             <h2 style="margin-top: 0; text-align: center; color: #ff8e01; text-shadow: 2px 2px 0px #1d2b2c;">CARGAR TIPOGRAFÍA</h2>
 
             <!--agregar un nombre a la fuente-->
             <div style="margin-bottom: 15px; display: flex; flex-direction: column; gap: 5px;">
                 <strong style="color: #ffffff;">Nombre de Fuente:</strong>
-                <input type="text" id="ingresenombrefuente" class="campofuentetexto" placeholder="Ingrese el nombre de su Fuente" autocomplete="off">
+                <input type="text" id="agreganombrestilo" class="campofuentetexto" placeholder="Ingrese el nombre de su Fuente" autocomplete="off">
             </div>
 
             <!--opciones de agregado de fuente-->
@@ -64,44 +59,43 @@
             </div>
 
             <!--archivo-->
-            <div id="panelarchivo" class="seccionfuente" style="display: block;">
+            <div id="archivopanel" class="seccionfuente" style="display: block;">
                 <p style="color: #b9c2d3; margin: 10px 0;">Selecciona un archivo (.ttf, .otf, .woff) desde tu carpeta de Descargas:</p>
-                <button id="botoningresarfuente" class="botonredondo bgris" style="width: 220px; height: 46px; font-size: 0.9rem; display: block; margin: 15px auto;">SELECCIONAR ARCHIVO</button>
-                <input type="file" id="ingresearchivofuente" accept=".ttf,.otf,.woff,.woff2" style="display: none;">
+                <button id="botonagregarestilo" class="botonredondo bgris" style="width: 220px; height: 46px; font-size: 0.9rem; display: block; margin: 15px auto;">SELECCIONAR ARCHIVO</button>
+                <input type="file" id="agregararchivoestilo" accept=".ttf,.otf,.woff,.woff2" style="display: none;">
             </div>
 
             <!--Codigo Embed de Google Fonts-->
-            <div id="panelembed" class="seccionfuente" style="display: none;">
+            <div id="embedpanel" class="seccionfuente" style="display: none;">
                 <p style="color: #b9c2d3; margin: 10px 0;">Pega el código de enlace &lt;link&gt; (Solo aplica para Google Fonts):</p>
-                <textarea id="textoembed" class="campofuentetexto" rows="3" placeholder="<link href='https://googleapis.com...' rel='stylesheet'>"></textarea>
+                <textarea id="codigoembed" class="campofuentetexto" rows="3" placeholder="<link href='https://googleapis.com...' rel='stylesheet'>"></textarea>
             </div>
 
             <!--url o @import-->
-            <div id="panelimportar" class="seccionfuente" style="display: none;">
+            <div id="importarpanel" class="seccionfuente" style="display: none;">
                 <p style="color: #b9c2d3; margin: 10px 0;">Ingresa la URL directa del archivo CSS de la tipografía:</p>
-                <input type="text" id="textoimport" class="campofuentetexto" placeholder="https://site.com">
+                <input type="text" id="textoimportar" class="campofuentetexto" placeholder="https://site.com">
             </div>
 
             <!--Botones de cancelar y confirmar-->
             <div style="display: flex; justify-content: space-between; margin-top: 25px; gap: 15px;">
-                <button id="botoncerrarfuentes" class="botonredondo brojo" style="width: 140px; height: 46px; font-size: 0.95rem;">CANCELAR</button>
-                <button id="botonfuentenueva" class="botonredondo berde" style="width: 160px; height: 46px; font-size: 0.95rem;">REGISTRAR</button>
+                <button id="botoncerrarestilos" class="botonredondo brojo" style="width: 140px; height: 46px; font-size: 0.95rem;">CANCELAR</button>
+                <button id="nuevoestiloboton" class="botonredondo berde" style="width: 160px; height: 46px; font-size: 0.95rem;">REGISTRAR</button>
             </div>
         </div>
     </div>
-    <div class="modalfuentesback" id="gestionfuentes" role="dialog" aria-hidden="true">
-        <div class="modalfuentes cuadro-relieve-salido" style="width: 440px; max-height: 85vh; display: flex; flex-direction: column; gap: 15px;">
+    <div class="modalfuentesback" id="gestionestilo" role="dialog" aria-hidden="true">
+        <div class="modalfuentes cuadroexterno" style="width: 440px; max-height: 85vh; display: flex; flex-direction: column; gap: 15px;">
             <h2 style="margin: 0; text-align: center; color: #ff8e01; text-shadow: 2px 2px 0px #1d2b2c; text-transform: uppercase;">Gestionar</h2>
             <p style="color: #b9c2d3; text-align: center; margin: 0; font-size: 12px;">Oredena, remueve o renombra las fuentes</p>
-            <div id="listafuentesgestionar" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px; max-height: 250px;">
+            <div id="listagestionestilo" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px; max-height: 250px;">
             </div>
             <div style="display: flex; justify-content: center; margin-top: 10px;">
                 <button id="botoncerrargestion" class="botonredondo bgris" style="width: 160px; height: 46px; font-size: 0.95rem;">VOLVER</button>
             </div>
         </div>
     </div>
-    <script src="pwa-register.js"></script>
-    <script src="Data/aviva-pastoral.js"></script>
+    <script src="Data/avivapastoral.js"></script>
     <script src="Data/menu.js"></script>
 </body>
 </html>

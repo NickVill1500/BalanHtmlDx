@@ -1,22 +1,26 @@
-/*BALAN v0.6.4 DX - script.js - JavaScript de game.html*/
+/*BALAN v0.7 - script.js - JavaScript de game.html*/
 
-const musicaJuego = document.getElementById('gameMusic');
-const musicaGameOver = document.getElementById('gameOverMusic');
-let temporizadorMelodiaGameOver = null;
-const RANKS = [
+const audiopartidaref = document.getElementById('audiopartida');
+const audioderrotaref = document.getElementById('audioderrota');
+const audiovictoriaref = document.getElementById('audiovictoria');
+const audiorondacompletaref = document.getElementById('audiorondacompleta');
+let temporgover = null;
+let temporonda = null;
+let volumenfondoronda = null;
+const dimensionfx = [
 'A', 'K', 'Q', 'J', '10','9', '8', '7', '6', '5','4', '3', '2'];
-const RANK_VALUE = {
+const valordimensionfx = {
   A: 11,K: 10,Q: 10,J: 10,
   '10': 10,'9': 9,'8': 8,'7': 7,'6': 6,'5': 5,'4': 4,'3': 3,'2': 2};
-const SUITS = [
+const aparienciafx = [
   {id: 'espadas',sym: '♠',label: 'Espadas'},
   {id: 'corazones',sym: '♥',label: 'Corazones'},
   {id: 'treboles',sym: '♣',label: 'Tréboles'},
   {id: 'diamantes',sym: '♦',label: 'Diamantes'}
 ];
 
-// Baraja completa
-const fullDeck = SUITS.flatMap(suit =>RANKS.map(rank => ({
+/*Baraja completa*/
+const mazoentero = aparienciafx.flatMap(suit =>dimensionfx.map(rank => ({
   rank,
   suit: suit.id,
   sym: suit.sym,
@@ -24,10 +28,14 @@ const fullDeck = SUITS.flatMap(suit =>RANKS.map(rank => ({
 }))
 );
 
-const COSTO_MEJORA = 1;
-const CARTA_EXTRA = 'Carta Extra';
-const TOKENS_INICIALES = 4;
-const DATOS_JUGADAS = {
+const costomejorafx = 1;
+const cartaextrafx = 'Carta Extra';
+const descartemejorafx = 'Mascarte';
+const jugadamejorafx = 'Guantazo';
+const espaciomejorafx = 'Espacio';
+const stockmejorafx = 'Nuevo Stock';
+const tokensinicialesfx = 4;
+const datojugadafx = {
   'Carta Alta': { fichas: 5, multi: 1, aumentoFichas: 10, aumentoMulti: 1 },
   'Par': { fichas: 10, multi: 2, aumentoFichas: 15, aumentoMulti: 1 },
   'Doble Par': { fichas: 20, multi: 2, aumentoFichas: 20, aumentoMulti: 1 },
@@ -38,124 +46,142 @@ const DATOS_JUGADAS = {
   'Póker': { fichas: 60, multi: 7, aumentoFichas: 30, aumentoMulti: 3 },
   'Escalera Color': { fichas: 100, multi: 8, aumentoFichas: 40, aumentoMulti: 4 }
 };
-let nivelesJugadas = Object.fromEntries(Object.keys(DATOS_JUGADAS).map(nombre => [nombre, 1]));
-let tokens = TOKENS_INICIALES;
-let costoReroll = 1;
-let ofertasTienda = [];
-let mejoraSeleccionada = null;
-let tiendaOcupada = false;
-let cartasExtraPendientes = 0;
-let cartasExtraParaInicio = 0;
-let codigosCartaExtraApertura = new Set();
-let limpiarExtrasEnPrimeraAccion = false;
+let nivelesjugadas = Object.fromEntries(Object.keys(datojugadafx).map(nombre => [nombre, 1]));
+let tokens = tokensinicialesfx;
+let costoreroll = 1;
+let ofertastienda = [];
+let mejoraseleccionada = null;
+let tiendaocupada = false;
+let cartasextrapendientes = 0;
+let cartasextraparainicio = 0;
+let maxjugadas = 4;
+let maxdescartes = 3;
+let maxmano = 8;
+let stocktienda = 3;
+let stockscomprados = 0;
+let ofertasstockpendientes = 0;
+let victoriasderonda = 0;
+let infinitoactivo = false;
+let ofertasgratis = new Set();
 
-// Estado de juego
+/*Estado de juego*/ 
 let deck = [];
 let hand = [];
 let discarded = [];
-let selectedOrder = [];
-let sortMode = 'categoria';
+let ordenseleccionado = [];
+let mododeorden = 'categoria';
 let playing = false;
 
-// Puntuación acumulada entre niveles y puntaje de este nivel
-let puntajeBase = 0;
-let puntajePartida = 0;
-let puntajeTransferido = 0;
+/*Puntuación acumulada entre niveles y puntaje de este nivel*/ 
+let puntajebase = 0;
+let puntajepartida = 0;
+let puntajetransferido = 0;
+let jugadaspartidatotal = 0;
+let descartespartidatotal = 0;
+let frecuenciajugadapartida = {};
+let iniciotiempototalpartida = null;
 
-// Límites de la ronda
-let jugadasRestantes = 4;
-let descartesRestantes = 3;
+/*Límites de la ronda*/ 
+let jugadasrestantes = 4;
+let descartesrestantes = 3;
 
-// Progresión
-let nivelActual = 1;
-let objetivoNivel = 300;
+/*Progresión*/ 
+let nivelactual = 1;
+let objetivonivel = 300;
 
-// Mano
-const MAX_MANO = 8;
-const OBJETIVO_INICIAL = 300;
+/*Mano*/ 
+const manomaximafx = 8;
+const objetivoinicialfx = 300;
+const rondamaximafx = 10;
+const hesoyamfx = 'HESOYAM';
+let mejorllamahesoyam = '';
+let codigovictorialisto = false;
 
-// Cronómetro continuo de la partida; se pausa entre niveles y al finalizar.
-let segundosPartida = 0;
-let intervaloCronometro = null;
-let historialMusicaRondas = [];
+/*Cronómetro continuo de la partida; se pausa entre niveles y al finalizar*/ 
+let segundospartida = 0;
+let intervalocronometro = null;
+let marcatiempocronometro = null;
+let historialmusicarondas = [];
 
-//Elementos de DOM
-const handEl =
-document.getElementById('hand');
+/*Elementos de DOM*/
+const zonamanoref =
+document.getElementById('zonamano');
 
-const playedArea =
-document.getElementById('playedArea');
+const zonajugadaref =
+document.getElementById('zonajugada');
 
-const infoEl =
-document.getElementById('info');
+const panelinformacionref =
+document.getElementById('panelinformacion');
 
-const jugadaBox =
-document.getElementById('jugadaBox');
+const nombrejugadaref =
+document.getElementById('nombrejugada');
 
-const playLevelBox =
-document.getElementById('playLevelBox');
+const niveljugadaref =
+document.getElementById('niveljugada');
 
-const nivelBox =
-document.getElementById('nivelBox');
+const rondanivelref =
+document.getElementById('rondanivel');
 
-const valorBox =
-document.getElementById('valorBox');
+const fichasjugadaref =
+document.getElementById('fichasjugada');
 
-const multiBox =
-document.getElementById('multiBox');
+const multiplicadorjugadaref =
+document.getElementById('multiplicadorjugada');
 
-const resultCurrent =
-document.getElementById('resultCurrent');
+const resultadopuntajeref =
+document.getElementById('resultadopuntaje');
 
-const totalBox =
-document.getElementById('totalBox');
+const puntajetotalref =
+document.getElementById('puntajetotal');
 
-const goalBox =
-document.getElementById('goalBox');
+const puntajeobjetivoref =
+document.getElementById('puntajeobjetivo');
 
-const playsBox =
-document.getElementById('playsBox');
+const jugadadisponibleref =
+document.getElementById('jugadadisponible');
 
-const discardsBox =
-document.getElementById('discardsBox');
+const descartedisponibleref =
+document.getElementById('descartedisponible');
 
-const tokensBox =
-document.getElementById('tokensBox');
+const cantidadtokenref =
+document.getElementById('cantidadtoken');
 
-const timerBox =
-document.getElementById('timerBox');
+const tiempopartidaref =
+document.getElementById('tiempopartida');
 
-const cancelBtn =
-document.getElementById('cancelSelect');
+const cancelarseleccionref =
+document.getElementById('cancelarseleccion');
 
-// Modales
-const modal =
-document.getElementById('modal');
+/*Modales*/ 
+const ventanabarajaref =
+document.getElementById('ventanabaraja');
 
-const deckView =
-document.getElementById('deckView');
+const contenidobarajaref =
+document.getElementById('contenidobaraja');
 
-const gameOverPanel = document.getElementById('gameOverPanel');
+const panelderrotaref = document.getElementById('panelderrota');
+const panelvictoriaref = document.getElementById('panelvictoria');
 
-const gameplayArea =
-document.getElementById('gameplayArea');
+const zonajuegoref =
+document.getElementById('zonajuego');
 
-const levelCompletePanel =
-document.getElementById('levelCompletePanel');
+const panelrondacompletaref =
+document.getElementById('panelrondacompleta');
 
-const continueBtn =
-document.getElementById('continueBtn');
+const botoncontinuarref =
+document.getElementById('botoncontinuar');
 
-const storePanel = document.getElementById('storePanel');
-const upgradeOffersEl = document.getElementById('upgradeOffers');
-const rerollBtn = document.getElementById('rerollBtn');
-const rerollCostLabel = document.getElementById('rerollCostLabel');
-const buyUpgradeBtn = document.getElementById('buyUpgradeBtn');
-const storeDescription = document.getElementById('storeDescription');
-const nextRoundBtn = document.getElementById('nextRoundBtn');
+const paneltiendaref = document.getElementById('paneltienda');
+const ofertamejoraref = document.getElementById('ofertamejora');
+const repetirofertaref = document.getElementById('repetiroferta');
+const costerepetirref = document.getElementById('costerepetir');
+const compramejoraref = document.getElementById('compramejora');
+const costemejoraref = document.getElementById('costemejora');
+const descripciontiendaref = document.getElementById('descripciontienda');
+const siguienterondaref = document.getElementById('siguienteronda');
 
-// Utilidades
-function shuffle(array) {
+/*Utilidades*/ 
+function aleatoriofuente(array) {
   const copia = [...array];
   for (
     let i = copia.length - 1;
@@ -170,96 +196,195 @@ function shuffle(array) {
 function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
-function fullDeckFind(code) {
-  return fullDeck.find(card => card.code === code) || null;
+function agregafaltantecarta(code) {
+  return mazoentero.find(card => card.code === code) || null;
 }
 
-function puntajeTotal() {
-  return puntajeBase + puntajePartida;
+function acumuladopreviopuntaje() {
+  return puntajebase + puntajepartida;
 }
 
-function calcularObjetivo(nivel = nivelActual, base = puntajeBase) {
-  return Math.ceil(base + OBJETIVO_INICIAL * (1.5 ** (nivel - 1)));
+function calcularnuevobjetivo(nivel = nivelactual, base = puntajebase) {
+  return Math.ceil(base + objetivoinicialfx * (1.5 ** (nivel - 1)));
 }
 
-function formatearTiempo(segundos) {
-  const minutos = Math.floor(segundos / 60);
-  const resto = segundos % 60;
-  return `${String(minutos).padStart(2, '0')}:${String(resto).padStart(2, '0')}`;
+function registraresultadotiempo(segundos) {
+  const totalmilisegundos = Math.max(0, Math.floor(segundos * 1000));
+  const minutos = Math.floor(totalmilisegundos / 60000);
+  const restosegundos = Math.floor((totalmilisegundos % 60000) / 1000);
+  const milisegundos = totalmilisegundos % 1000;
+  return `${String(minutos).padStart(2, '0')}:${String(restosegundos).padStart(2, '0')}.${String(milisegundos).padStart(3, '0')}`;
 }
 
-function actualizarCronometro() {
-  if (timerBox) timerBox.textContent = `Tiempo: ${formatearTiempo(segundosPartida)}`;
+function tiempofuente() {
+  if (tiempopartidaref) tiempopartidaref.textContent = `Tiempo: ${registraresultadotiempo(segundospartida)}`;
 }
 
-function iniciarCronometro() {
-  if (intervaloCronometro !== null) return;
-  intervaloCronometro = setInterval(() => {
-    segundosPartida++;
-    actualizarCronometro();
-  }, 1000);
+function iniciatiempo() {
+  if (intervalocronometro !== null) return;
+  marcatiempocronometro = performance.now();
+  intervalocronometro = setInterval(() => {
+    const ahora = performance.now();
+    segundospartida += (ahora - marcatiempocronometro) / 1000;
+    marcatiempocronometro = ahora;
+    tiempofuente();
+  }, 33);
 }
 
-function detenerCronometro() {
-  if (intervaloCronometro !== null) {
-    clearInterval(intervaloCronometro);
-    intervaloCronometro = null;
-  }
+function detienetiempo() {
+  if (intervalocronometro === null) return;
+  segundospartida += (performance.now() - marcatiempocronometro) / 1000;
+  clearInterval(intervalocronometro);
+  intervalocronometro = null;
+  marcatiempocronometro = null;
+  tiempofuente();
 }
 
-function reproducirMusicaDeRonda() {
-  if (!musicaJuego) return;
-  const pistasDisponibles = ['mgame1', 'mgame2', 'mgame3', 'mgame4'];
+function tiempototalpartida() {
+  if (iniciotiempototalpartida === null) return segundospartida;
+  return (performance.now() - iniciotiempototalpartida) / 1000;
+}
+
+function jugadamasusada() {
+  const frecuencias = Object.entries(frecuenciajugadapartida);
+  if (frecuencias.length === 0) return '—';
+  const [nombre, cantidad] = frecuencias.reduce((mayor, actual) => actual[1] > mayor[1] ? actual : mayor);
+  return `${nombre} (${cantidad})`;
+}
+
+function musicaronda() {
+  if (!audiopartidaref) return;
+  detenermusicacierreonda(true);
+  const pistasdisponibles = ['mgame1', 'mgame2', 'mgame3', 'mgame4'];
   let pista;
-  if (nivelActual === 1) {
-    historialMusicaRondas = [];
+  if (nivelactual === 1) {
+    historialmusicarondas = [];
     pista = 'mgame1';
   } else {
-    const ultimasDos = new Set(historialMusicaRondas.slice(-2));
-    const candidatas = pistasDisponibles.filter(nombre => !ultimasDos.has(nombre));
+    const ultimasdos = new Set(historialmusicarondas.slice(-2));
+    const candidatas = pistasdisponibles.filter(nombre => !ultimasdos.has(nombre));
     pista = candidatas[Math.floor(Math.random() * candidatas.length)];
   }
-  historialMusicaRondas.push(pista);
-  historialMusicaRondas = historialMusicaRondas.slice(-2);
-  musicaJuego.pause();
-  musicaJuego.src = `Music/${pista}.mp3`;
-  musicaJuego.load();
-  const volumenGuardado = localStorage.getItem('volSlider');
-  musicaJuego.volume = volumenGuardado !== null ? Number(volumenGuardado) / 100 : 0.5;
-  musicaJuego.play().catch(() => {
+  historialmusicarondas.push(pista);
+  historialmusicarondas = historialmusicarondas.slice(-2);
+  audiopartidaref.pause();
+  audiopartidaref.src = `Music/${pista}.mp3`;
+  audiopartidaref.load();
+  const volumenguardado = localStorage.getItem('volumencontrol') ?? localStorage.getItem('volSlider');
+  audiopartidaref.volume = volumenguardado !== null ? Number(volumenguardado) / 100 : 0.5;
+  audiopartidaref.play().catch(() => {
     console.log(`No se pudo iniciar ${pista}.mp3; comprueba que esté en Data/Music.`);
   });
 }
 
-function reproducirMusicaGameOver() {
-  if (!musicaJuego || !musicaGameOver) return;
-  limpiarAudioGameOver();
-  musicaJuego.pause();
-  musicaGameOver.loop = false;
-  musicaGameOver.src = 'Music/mgover.mp3';
-  musicaGameOver.currentTime = 0;
-  musicaGameOver.load();
-  musicaGameOver.play().catch(() => {
+function cambiarvolumenfondoronda(destino, duracion = 900) {
+  if (!audiopartidaref) return;
+  if (temporonda !== null) {
+    clearInterval(temporonda);
+    temporonda = null;
+  }
+  const inicio = audiopartidaref.volume;
+  const momentoinicio = performance.now();
+  temporonda = setInterval(() => {
+    const progreso = Math.min(1, (performance.now() - momentoinicio) / duracion);
+    audiopartidaref.volume = inicio + (destino - inicio) * progreso;
+    if (progreso >= 1) {
+      clearInterval(temporonda);
+      temporonda = null;
+    }
+  }, 30);
+}
+
+function musicacierreonda() {
+  if (!audiorondacompletaref || !audiopartidaref) return;
+  detenermusicacierreonda(true);
+  volumenfondoronda = audiopartidaref.volume;
+  const volumenguardado = localStorage.getItem('volumencontrol') ?? localStorage.getItem('volSlider');
+  audiorondacompletaref.volume = volumenguardado !== null ? Number(volumenguardado) / 100 : 0.5;
+  audiorondacompletaref.loop = false;
+  audiorondacompletaref.src = 'Music/mvictory2.mp3';
+  audiorondacompletaref.currentTime = 0;
+  audiorondacompletaref.load();
+  cambiarvolumenfondoronda(volumenfondoronda * 0.25);
+  audiorondacompletaref.play().catch(() => {
+    console.log('No se pudo iniciar mvictory2.mp3; comprueba que esté en Data/Music.');
+    detenermusicacierreonda();
+  });
+}
+
+function detenermusicacierreonda(inmediato = false) {
+  if (temporonda !== null) {
+    clearInterval(temporonda);
+    temporonda = null;
+  }
+  if (audiorondacompletaref) {
+    audiorondacompletaref.pause();
+    audiorondacompletaref.currentTime = 0;
+  }
+  if (volumenfondoronda !== null && audiopartidaref) {
+    if (inmediato) audiopartidaref.volume = volumenfondoronda;
+    else cambiarvolumenfondoronda(volumenfondoronda);
+  }
+  volumenfondoronda = null;
+}
+
+audiorondacompletaref?.addEventListener('ended', detenermusicacierreonda);
+
+function musicagover() {
+  if (!audiopartidaref || !audioderrotaref) return;
+  detenermusicacierreonda();
+  detenermusicavictoria();
+  reiniciamusicagover();
+  audiopartidaref.pause();
+  audioderrotaref.loop = false;
+  audioderrotaref.src = 'Music/mgover.mp3';
+  audioderrotaref.currentTime = 0;
+  audioderrotaref.load();
+  audioderrotaref.play().catch(() => {
     console.log('No se pudo iniciar mgover.mp3; comprueba que esté en Data/Music.');
   });
 }
 
-function limpiarAudioGameOver() {
-  if (temporizadorMelodiaGameOver !== null) {
-    clearTimeout(temporizadorMelodiaGameOver);
-    temporizadorMelodiaGameOver = null;
+function musicavictoria() {
+  if (!audiovictoriaref) return;
+  detenermusicacierreonda();
+  reiniciamusicagover();
+  audiopartidaref?.pause();
+  if (audiopartidaref) audiopartidaref.currentTime = 0;
+  audiovictoriaref.pause();
+  audiovictoriaref.loop = false;
+  audiovictoriaref.src = 'Music/mvictory.mp3';
+  audiovictoriaref.currentTime = 0;
+  const volumenguardado = localStorage.getItem('volumencontrol') ?? localStorage.getItem('volSlider');
+  audiovictoriaref.volume = volumenguardado !== null ? Number(volumenguardado) / 100 : 0.5;
+  audiovictoriaref.load();
+  audiovictoriaref.play().catch(() => {
+    console.log('No se pudo iniciar mvictory.mp3; comprueba que esté en Data/Music.');
+  });
+}
+
+function detenermusicavictoria() {
+  if (!audiovictoriaref) return;
+  audiovictoriaref.pause();
+  audiovictoriaref.currentTime = 0;
+}
+
+function reiniciamusicagover() {
+  if (temporgover !== null) {
+    clearTimeout(temporgover);
+    temporgover = null;
   }
   if (window.detenerAvivaPastoral) window.detenerAvivaPastoral();
-  if (musicaGameOver) {
-    musicaGameOver.pause();
-    musicaGameOver.currentTime = 0;
+  if (audioderrotaref) {
+    audioderrotaref.pause();
+    audioderrotaref.currentTime = 0;
   }
 }
 
-musicaGameOver?.addEventListener('ended', () => {
-  if (gameOverPanel.hidden) return;
-  temporizadorMelodiaGameOver = setTimeout(() => {
-    if (!gameOverPanel.hidden && window.iniciarAvivaPastoral) {
+audioderrotaref?.addEventListener('ended', () => {
+  if (panelderrotaref.hidden) return;
+  temporgover = setTimeout(() => {
+    if (!panelderrotaref.hidden && window.iniciarAvivaPastoral) {
       window.iniciarAvivaPastoral().catch(error => {
         console.error('No se pudo iniciar Aviva Pastoral:', error);
       });
@@ -267,208 +392,200 @@ musicaGameOver?.addEventListener('ended', () => {
   }, 60_000);
 });
 
-const prepararAudioPastoralPorInteraccion = () => window.prepararAvivaPastoral?.();
-window.addEventListener('pointerdown', prepararAudioPastoralPorInteraccion, { once: true });
-window.addEventListener('keydown', prepararAudioPastoralPorInteraccion, { once: true });
+const interactuarpastoralaudio = () => window.prepararAvivaPastoral?.();
+window.addEventListener('pointerdown', interactuarpastoralaudio, { once: true });
+window.addEventListener('keydown', interactuarpastoralaudio, { once: true });
 
-// Inicio y Reinicio de Ronda
+/*Inicio y Reinicio de Ronda*/ 
 function start() {
-  limpiarAudioGameOver();
+  reiniciamusicagover();
+  detenermusicavictoria();
+  if (iniciotiempototalpartida === null) iniciotiempototalpartida = performance.now();
+  mejorllamahesoyam = '';
+  codigovictorialisto = false;
   document.body.classList.remove('game-over-state');
   playing = false;
-  gameplayArea.hidden = false;
-  levelCompletePanel.hidden = true;
-  gameOverPanel.hidden = true;
-  deck = shuffle(fullDeck);
+  zonajuegoref.hidden = false;
+  panelrondacompletaref.hidden = true;
+  panelderrotaref.hidden = true;
+  panelvictoriaref.hidden = true;
+  deck = aleatoriofuente(mazoentero);
   hand = [];
   discarded = [];
-  selectedOrder = [];
-  codigosCartaExtraApertura = new Set();
-  limpiarExtrasEnPrimeraAccion = false;
-  const cartasExtraDeEstaRonda = cartasExtraParaInicio;
-  cartasExtraParaInicio = 0;
-  puntajePartida = 0;
-  detenerCronometro();
-  playedArea.innerHTML = '';
-  resultCurrent.textContent = '';
-  resultCurrent.style.opacity = '0';
-  limpiarPanelJugada();
-  reponerMano();
-  for (let i = 0; i < cartasExtraDeEstaRonda; i++) {
-    const cartaExtra = robarCartaDelMazo();
-    if (!cartaExtra) break;
-    hand.push(cartaExtra);
-    codigosCartaExtraApertura.add(cartaExtra.code);
+  ordenseleccionado = [];
+  const cartasextradeestaronda = cartasextraparainicio;
+  cartasextraparainicio = 0;
+  puntajepartida = 0;
+  detienetiempo();
+  zonajugadaref.innerHTML = '';
+  resultadopuntajeref.textContent = '';
+  resultadopuntajeref.style.opacity = '0';
+  limpiarjugadapanel();
+  revisacartamano();
+  for (let i = 0; i < cartasextradeestaronda; i++) {
+    const cartaextra = agregacartamano();
+    if (!cartaextra) break;
+    hand.push(cartaextra);
   }
-  limpiarExtrasEnPrimeraAccion = codigosCartaExtraApertura.size > 0;
-  updateTotal();
-  updateGoal();
-  updateLimits();
-  updateTokens();
-  updateInfo();
-  renderHand();
-  updatePanel();
-  actualizarCronometro();
-  iniciarCronometro();
-  reproducirMusicaDeRonda();
+  acumuladototalpuntaje();
+  muestraronda();
+  muestracantidadaccion();
+  muestracantidadtoken();
+  muestrainformacion();
+  ingresacartafuente();
+  muestrajugadapanel();
+  tiempofuente();
+  iniciatiempo();
+  musicaronda();
 }
 
-// Reponer Mano
-function reponerMano() {
-  while (hand.length < MAX_MANO && deck.length > 0) {
-    hand.push(robarCartaDelMazo());
+/*Reponer Mano*/
+function revisacartamano() {
+  while (hand.length < maxmano && deck.length > 0) {
+    hand.push(agregacartamano());
   }
 }
 
-function robarCartaDelMazo() {
+function agregacartamano() {
   return deck.length > 0 ? deck.shift() : null;
 }
 
-function retirarExtrasDeApertura() {
-  if (!limpiarExtrasEnPrimeraAccion) return;
-  const extrasSinUsar = hand.filter(carta => codigosCartaExtraApertura.has(carta.code));
-  hand = hand.filter(carta => !codigosCartaExtraApertura.has(carta.code));
-  discarded.push(...extrasSinUsar);
-  codigosCartaExtraApertura.clear();
-  limpiarExtrasEnPrimeraAccion = false;
+/*Actualización de Interfaz*/ 
+function acumuladototalpuntaje() {
+  puntajetotalref.textContent = String(acumuladopreviopuntaje());
 }
-
-// Actualización de Interfaz
-function updateTotal() {
-  totalBox.textContent = String(puntajeTotal());
+function muestraronda() {
+  rondanivelref.textContent = String(nivelactual);
+  puntajeobjetivoref.textContent = `Objetivo: ${objetivonivel}`;
+  document.getElementById('limiterondas').textContent = infinitoactivo ? '/∞' : '/10';
 }
-function updateGoal() {
-  nivelBox.textContent = `Ronda ${nivelActual}`;
-  goalBox.textContent = `Objetivo: ${objetivoNivel}`;
+function muestracantidadaccion(previsualizacion = null) {
+  jugadadisponibleref.textContent = String(jugadasrestantes) + (previsualizacion === jugadamejorafx ? '+1' : '');
+  descartedisponibleref.textContent = String(descartesrestantes) + (previsualizacion === descartemejorafx ? '+1' : previsualizacion === jugadamejorafx ? '-2' : '');
 }
-function updateLimits() {
-  playsBox.textContent = String(jugadasRestantes);
-  discardsBox.textContent = String(descartesRestantes);
+function muestracantidadtoken() {
+  if (cantidadtokenref) cantidadtokenref.textContent = String(tokens);
 }
-function updateTokens() {
-  if (tokensBox) tokensBox.textContent = String(tokens);
-}
-function updateInfo() {
-  infoEl.textContent = `Seleccionadas: ${selectedOrder.length} / 5 • ` + 
+function muestrainformacion() {
+  panelinformacionref.textContent = `Seleccionadas: ${ordenseleccionado.length} / 5 • ` + 
   `Mazo: ${deck.length} • ` + 
   `Descartadas: ${discarded.length} • ` + 
-  `Mano: ${hand.length}/${MAX_MANO}`;
+  `Mano: ${hand.length}/${maxmano}`;
 }
 
-// Orden
-function orderHand(cards) {
-  const rankIndex = rank => RANKS.indexOf(rank);
-  const suitIndex = suit => SUITS.findIndex(item => item.id === suit);
+/*Orden*/ 
+function cambiaordenacarta(cards) {
+  const dimensiondeindex = rank => dimensionfx.indexOf(rank);
+  const suitindex = suit => aparienciafx.findIndex(item => item.id === suit);
   return [...cards].sort((a, b) => {
-    if (sortMode === 'categoria') {
-      return (rankIndex(a.rank) - rankIndex(b.rank)) || (suitIndex(a.suit) - suitIndex(b.suit));}
-      return (suitIndex(a.suit) - suitIndex(b.suit)) || (rankIndex(a.rank) - rankIndex(b.rank));
+    if (mododeorden === 'categoria') {
+      return (dimensiondeindex(a.rank) - dimensiondeindex(b.rank)) || (suitindex(a.suit) - suitindex(b.suit));}
+      return (suitindex(a.suit) - suitindex(b.suit)) || (dimensiondeindex(a.rank) - dimensiondeindex(b.rank));
     });
 }
-
-// Renderizado de Mano
-function renderHand() {
-  handEl.innerHTML = '';
-  const ordered = orderHand(hand);
+/*Renderizado de Mano*/ 
+function ingresacartafuente() {
+  zonamanoref.innerHTML = '';
+  const ordered = cambiaordenacarta(hand);
   const fragment = document.createDocumentFragment();
   for (const card of ordered) {
     const element = document.createElement('div');
     element.className = `card ${card.suit}`;
     element.dataset.code = card.code;
     element.innerHTML = `<div>${card.rank}</div> <div class="suit">${card.sym}</div> <div>${card.rank}</div>`;
-    const selectionIndex = selectedOrder.indexOf(card.code);
-    if (selectionIndex !== -1) {
+    const indiceorden = ordenseleccionado.indexOf(card.code);
+    if (indiceorden !== -1) {
       element.classList.add('selected');
       const badge = document.createElement('div');
       badge.className = 'order-badge';
-      badge.textContent = String(selectionIndex + 1);
+      badge.textContent = String(indiceorden + 1);
       element.appendChild(badge);
     }
     if (!playing) {
-      element.onclick = () => toggleSelect(card.code);
+      element.onclick = () => seleccionacartafuente(card.code);
     }
     fragment.appendChild(element);
   }
-  handEl.appendChild(fragment);
-  sincronizarTipografiasTablero();
+  zonamanoref.appendChild(fragment);
+  agregajuegoestilo();
 }
 
-// Selección
-function toggleSelect(code) {
+/*Selección*/
+function seleccionacartafuente(code) {
   if (playing) {
     return;
   }
-const index = selectedOrder.indexOf(code);
+const index = ordenseleccionado.indexOf(code);
 if (index !== -1) {
-  selectedOrder.splice(index, 1);
+  ordenseleccionado.splice(index, 1);
 }
 else
 {
-if (selectedOrder.length >= 5) {
+if (ordenseleccionado.length >= 5) {
   return;
 }
-selectedOrder.push(code);
+ordenseleccionado.push(code);
 }
-renderHand();
-updateInfo();
-updatePanel();
+ingresacartafuente();
+muestrainformacion();
+muestrajugadapanel();
 }
-cancelBtn.onclick = () => {
+cancelarseleccionref.onclick = () => {
   if (playing) {
     return;
   }
-  selectedOrder = [];
-  renderHand();
-  updateInfo();
-  updatePanel();
+  ordenseleccionado = [];
+  ingresacartafuente();
+  muestrainformacion();
+  muestrajugadapanel();
 };
-// boton "+carta"
-document.getElementById('addCardBtn').onclick=()=>{
-  if (playing || deck.length === 0 || hand.length >= MAX_MANO) return;
-  hand.push(robarCartaDelMazo());
-  renderHand();
-  updateInfo();
-  updatePanel();
+/*boton +carta*/ 
+document.getElementById('agregacarta').onclick=()=>{
+  if (playing || deck.length === 0 || hand.length >= maxmano) return;
+  hand.push(agregacartamano());
+  ingresacartafuente();
+  muestrainformacion();
+  muestrajugadapanel();
 };
 
-// Boton Ordenar
-document.getElementById('sortBtn').onclick = () => {
+/*Boton Ordenar*/ 
+document.getElementById('botonordenar').onclick = () => {
   if (playing) {
     return;
   }
-  sortMode = sortMode === 'categoria' ? 'palo': 'categoria';
-  document.getElementById('sortBtn').textContent = sortMode === 'categoria' ? 'Categoria' : 'Palo';
-  renderHand();
+  mododeorden = mododeorden === 'categoria' ? 'palo': 'categoria';
+  document.getElementById('botonordenar').textContent = mododeorden === 'categoria' ? 'Categoria' : 'Palo';
+  ingresacartafuente();
 };
 
-// Modal de la Baraja
-document.getElementById('deckBtn').onclick = () => {
-  detenerCronometro();
-  openDeckModal('actual');
+/*Modal de la Baraja*/ 
+document.getElementById('botonbaraja').onclick = () => {
+  detienetiempo();
+  muestrabaraja('actual');
 };
-document.getElementById('closeModal').onclick = () => {
-  modal.classList.remove('open');
-  modal.setAttribute('aria-hidden', 'true');
-  iniciarCronometro();
+document.getElementById('cerrarbaraja').onclick = () => {
+  ventanabarajaref.classList.remove('open');
+  ventanabarajaref.setAttribute('aria-hidden', 'true');
+  iniciatiempo();
 };
-document.getElementById('viewActual').onclick = () => {
-  renderDeckView('actual');
+document.getElementById('vistaactual').onclick = () => {
+  muestracartasbaraja('actual');
 };
-document.getElementById('viewFull').onclick = () => {
-  renderDeckView('full');
+document.getElementById('vistacompleta').onclick = () => {
+  muestracartasbaraja('full');
 };
-function openDeckModal(mode) {
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden', 'false');
-  renderDeckView(mode);
+function muestrabaraja(mode) {
+  ventanabarajaref.classList.add('open');
+  ventanabarajaref.setAttribute('aria-hidden', 'false');
+  muestracartasbaraja(mode);
 }
-function renderDeckView(mode) {
-  deckView.innerHTML = '';
-  document.getElementById('viewActual').classList.toggle('deck-view-active', mode === 'actual');
-  document.getElementById('viewActual').setAttribute('aria-pressed', String(mode === 'actual'));
-  document.getElementById('viewFull').classList.toggle('deck-view-active', mode === 'full');
-  document.getElementById('viewFull').setAttribute('aria-pressed', String(mode === 'full'));
-  for (const suit of SUITS) {
+function muestracartasbaraja(mode) {
+  contenidobarajaref.innerHTML = '';
+  document.getElementById('vistaactual').classList.toggle('deck-view-active', mode === 'actual');
+  document.getElementById('vistaactual').setAttribute('aria-pressed', String(mode === 'actual'));
+  document.getElementById('vistacompleta').classList.toggle('deck-view-active', mode === 'full');
+  document.getElementById('vistacompleta').setAttribute('aria-pressed', String(mode === 'full'));
+  for (const suit of aparienciafx) {
     const row = document.createElement('div');
     row.className = 'deck-row';
     const label = document.createElement('div');
@@ -477,7 +594,7 @@ function renderDeckView(mode) {
     row.appendChild(label);
     const cards = document.createElement('div');
     cards.className = 'deck-cards';
-    for (const rank of RANKS) {
+    for (const rank of dimensionfx) {
       const code = `${rank}-${suit.id}`;
       const card = document.createElement('div');
       card.className = `deck-card ${suit.id}`;
@@ -493,34 +610,34 @@ function renderDeckView(mode) {
       cards.appendChild(card);
     }
     row.appendChild(cards);
-    deckView.appendChild(row);
+    contenidobarajaref.appendChild(row);
   }
 }
 
-// Panel de la Jugada
-function limpiarPanelJugada() {
-  jugadaBox.textContent = '';
-  playLevelBox.textContent = '';
-  valorBox.textContent = '';
-  multiBox.textContent = '';
+/*Panel de la Jugada*/ 
+function limpiarjugadapanel() {
+  nombrejugadaref.textContent = '';
+  niveljugadaref.textContent = '';
+  fichasjugadaref.textContent = '';
+  multiplicadorjugadaref.textContent = '';
 }
-function updatePanel() {
-  if (selectedOrder.length === 0) {
-    limpiarPanelJugada();
+function muestrajugadapanel() {
+  if (ordenseleccionado.length === 0) {
+    limpiarjugadapanel();
     return;
   }
-  const seleccion = selectedOrder.map(code => hand.find(card => card.code === code)).filter(Boolean);
-  const resultado = detectarJugada(seleccion);
-  jugadaBox.textContent = resultado.name || '';
-  playLevelBox.textContent = resultado.level || '';
-  valorBox.textContent = resultado.value || '';
-  multiBox.textContent = resultado.multi || '';
+  const seleccion = ordenseleccionado.map(code => hand.find(card => card.code === code)).filter(Boolean);
+  const resultado = detectajugadapanel(seleccion);
+  nombrejugadaref.textContent = resultado.name || '';
+  niveljugadaref.textContent = resultado.level || '';
+  fichasjugadaref.textContent = resultado.value || '';
+  multiplicadorjugadaref.textContent = resultado.multi || '';
 }
 
-function obtenerValoresJugada(nombre) {
-  const datos = DATOS_JUGADAS[nombre];
+function calculavalorjugada(nombre) {
+  const datos = datojugadafx[nombre];
   if (!datos) return null;
-  const nivel = nivelesJugadas[nombre] || 1;
+  const nivel = nivelesjugadas[nombre] || 1;
   return {
     nivel,
     fichas: datos.fichas + (nivel - 1) * datos.aumentoFichas,
@@ -530,96 +647,131 @@ function obtenerValoresJugada(nombre) {
   };
 }
 
-function actualizarCosteReroll() {
-  rerollCostLabel.innerHTML = `Coste: <span class="t-amarillo">$${costoReroll}</span>`;
-  rerollBtn.disabled = tiendaOcupada || tokens < costoReroll;
+function actualizacostererol() {
+  costerepetirref.innerHTML = `Coste: <span class="t-amarillo">$${costoreroll}</span>`;
+  repetirofertaref.disabled = tiendaocupada || tokens < costoreroll;
 }
 
-function actualizarBotonCompra() {
-  buyUpgradeBtn.textContent = `COMPRAR · $${COSTO_MEJORA}`;
-  buyUpgradeBtn.disabled = tiendaOcupada || !mejoraSeleccionada || tokens < COSTO_MEJORA;
+function disponiblecompraboton() {
+  const coste = costedemejora(mejoraseleccionada);
+  costemejoraref.innerHTML = mejoraseleccionada
+    ? `Coste: <span class="t-amarillo">${coste.texto}</span>`
+    : 'Coste:';
+  compramejoraref.disabled = tiendaocupada || !mejoraseleccionada || !puedecomprarmejora(mejoraseleccionada);
 }
 
-function mostrarSeleccionMejora(nombre) {
-  mejoraSeleccionada = nombre;
-  if (nombre === CARTA_EXTRA) {
-    jugadaBox.textContent = CARTA_EXTRA;
-    playLevelBox.textContent = '—';
-    valorBox.textContent = '+1 carta';
-    multiBox.textContent = '—';
-    storeDescription.textContent = `Añade una carta a la mano inicial de la próxima ronda. Las Cartas Extra se acumulan; después de la primera jugada o descarte, la mano vuelve a 8.`;
+function costedemejora(nombre) {
+  if (ofertasgratis.has(nombre)) return { tipo: 'gratis', valor: 0, texto: 'Gratis' };
+  if (nombre === descartemejorafx) return { tipo: 'tokens', valor: 2, texto: '$2 Tokens' };
+  if (nombre === jugadamejorafx) return { tipo: 'descartes', valor: 2, texto: '2 Descartes' };
+  if (nombre === espaciomejorafx) return { tipo: 'jugadas', valor: 1, texto: '1 Jugada' };
+  if (nombre === stockmejorafx) return { tipo: 'tokens', valor: 5 * (stockscomprados + 1), texto: `$${5 * (stockscomprados + 1)} Tokens` };
+  return { tipo: 'tokens', valor: costomejorafx, texto: `$${costomejorafx} Token` };
+}
+
+function puedecomprarmejora(nombre) {
+  const coste = costedemejora(nombre);
+  if (coste.tipo === 'gratis') return true;
+  if (coste.tipo === 'tokens') return tokens >= coste.valor;
+  if (coste.tipo === 'descartes') return descartesrestantes >= coste.valor;
+  return jugadasrestantes >= coste.valor;
+}
+
+function muestracuadrocompra(nombre) {
+  mejoraseleccionada = nombre;
+  if ([descartemejorafx, jugadamejorafx, espaciomejorafx, stockmejorafx, cartaextrafx].includes(nombre)) {
+    limpiarjugadapanel();
+    if (nombre === descartemejorafx) descripciontiendaref.textContent = 'Aumenta permanentemente los descartes por ronda hasta 5.';
+    else if (nombre === jugadamejorafx) descripciontiendaref.textContent = 'Aumenta permanentemente las jugadas por ronda hasta 6.';
+    else if (nombre === espaciomejorafx) descripciontiendaref.textContent = 'Aumenta permanentemente los espacios de mano, sin límite.';
+    else if (nombre === stockmejorafx) descripciontiendaref.textContent = 'Aumenta las mejoras disponibles por actualización de tienda.';
+    else descripciontiendaref.textContent = 'Añade una carta extra a la mano al inicio de la ronda.';
+    muestracantidadaccion(nombre);
+  } else if (nombre === cartaextrafx) {
+    nombrejugadaref.textContent = cartaextrafx;
+    niveljugadaref.textContent = '—';
+    fichasjugadaref.textContent = '+1 carta';
+    multiplicadorjugadaref.textContent = '—';
+    descripciontiendaref.textContent = `Añade una carta extra a la mano al inicio de la ronda (Es acumulable)`;
   } else {
-    const valores = obtenerValoresJugada(nombre);
+    const valores = calculavalorjugada(nombre);
     if (!valores) return;
-    jugadaBox.textContent = nombre;
-    playLevelBox.textContent = `${valores.nivel} + 1`;
-    valorBox.textContent = `${valores.fichas} + ${valores.aumentoFichas}`;
-    multiBox.textContent = `${valores.multi} + ${valores.aumentoMulti}`;
-    storeDescription.textContent = `Sube ${nombre} del nivel ${valores.nivel} al ${valores.nivel + 1}. Fichas: ${valores.fichas} + ${valores.aumentoFichas}. Multi: ${valores.multi} + ${valores.aumentoMulti}.`;
+    nombrejugadaref.textContent = nombre;
+    niveljugadaref.textContent = `${valores.nivel} + 1`;
+    fichasjugadaref.textContent = `${valores.fichas} + ${valores.aumentoFichas}`;
+    multiplicadorjugadaref.textContent = `${valores.multi} + ${valores.aumentoMulti}`;
+    descripciontiendaref.textContent = `Sube ${nombre} del nivel ${valores.nivel} al ${valores.nivel + 1}. Fichas: ${valores.fichas} + ${valores.aumentoFichas}. Multi: ${valores.multi} + ${valores.aumentoMulti}.`;
   }
-  upgradeOffersEl.querySelectorAll('.upgrade-card').forEach(card => {
+  ofertamejoraref.querySelectorAll('.upgrade-card').forEach(card => {
     const seleccionado = card.dataset.handName === nombre;
     card.classList.toggle('selected', seleccionado);
     card.setAttribute('aria-pressed', String(seleccionado));
   });
-  actualizarBotonCompra();
+  muestracantidadaccion([descartemejorafx, jugadamejorafx].includes(nombre) ? nombre : null);
+  disponiblecompraboton();
 }
 
-function dibujarOfertasTienda() {
-  upgradeOffersEl.replaceChildren();
-  if (ofertasTienda.length === 0) {
+function muestramejorastienda() {
+  ofertamejoraref.replaceChildren();
+  if (ofertastienda.length === 0) {
     const mensaje = document.createElement('p');
     mensaje.className = 'upgrade-offers-empty';
-    mensaje.textContent = 'No quedan mejoras en esta tienda. Puedes continuar a la siguiente ronda.';
-    upgradeOffersEl.appendChild(mensaje);
+    mensaje.textContent = 'Vacio, puedes actualizar la tienda o continuar a la ronda siguiente';
+    ofertamejoraref.appendChild(mensaje);
   }
-  ofertasTienda.forEach(nombre => {
+  ofertastienda.forEach(nombre => {
     const carta = document.createElement('button');
-    const esCartaExtra = nombre === CARTA_EXTRA;
-    const simbolo = esCartaExtra ? '+' : '↑';
+    const escartaextra = nombre === cartaextrafx;
+    const simbolo = escartaextra ? '+' : '↑';
     carta.type = 'button';
-    carta.className = `upgrade-card${nombre === mejoraSeleccionada ? ' selected' : ''}`;
+    carta.className = `upgrade-card${nombre === stockmejorafx ? ' upgrade-card-stock' : ''}${nombre === mejoraseleccionada ? ' selected' : ''}`;
     carta.dataset.handName = nombre;
-    carta.setAttribute('aria-pressed', String(nombre === mejoraSeleccionada));
-    carta.setAttribute('aria-label', esCartaExtra ? 'Carta Extra: añade cartas a la mano inicial de la próxima ronda' : `Mejora de nivel para ${nombre}`);
-    carta.innerHTML = `<span class="upgrade-card-symbol">${simbolo}</span><span class="upgrade-card-name">${nombre}</span><span class="upgrade-card-symbol upgrade-card-symbol-bottom">${simbolo}</span>`;
+    carta.setAttribute('aria-pressed', String(nombre === mejoraseleccionada));
+    carta.setAttribute('aria-label', nombre === stockmejorafx ? 'Nuevo Stock' : escartaextra ? 'Carta extra en la mano para siguiente ronda' : `Subir Nivel a ${nombre}`);
+    carta.innerHTML = nombre === stockmejorafx ? '<span class="upgrade-card-stock-plus">+</span>' : `<span class="upgrade-card-symbol">${simbolo}</span><span class="upgrade-card-name">${nombre}</span><span class="upgrade-card-symbol upgrade-card-symbol-bottom">${simbolo}</span>`;
     carta.addEventListener('click', () => {
-      if (tiendaOcupada) return;
-      if (mejoraSeleccionada === nombre) {
-        mejoraSeleccionada = null;
-        jugadaBox.textContent = '';
-        playLevelBox.textContent = '';
-        valorBox.textContent = '';
-        multiBox.textContent = '';
-        storeDescription.textContent = 'Selecciona una carta para ver su efecto.';
-        upgradeOffersEl.querySelectorAll('.upgrade-card').forEach(oferta => {
+      if (tiendaocupada) return;
+      if (mejoraseleccionada === nombre) {
+        mejoraseleccionada = null;
+        nombrejugadaref.textContent = '';
+        niveljugadaref.textContent = '';
+        fichasjugadaref.textContent = '';
+        multiplicadorjugadaref.textContent = '';
+        descripciontiendaref.textContent = 'Selecciona un mejorador para saber sus estadisticas de mejora';
+        ofertamejoraref.querySelectorAll('.upgrade-card').forEach(oferta => {
           oferta.classList.remove('selected');
           oferta.setAttribute('aria-pressed', 'false');
         });
-        actualizarBotonCompra();
+        muestracantidadaccion();
+        disponiblecompraboton();
         return;
       }
-      mostrarSeleccionMejora(nombre);
+      muestracuadrocompra(nombre);
     });
-    upgradeOffersEl.appendChild(carta);
+    ofertamejoraref.appendChild(carta);
   });
-  sincronizarTipografiasTablero();
-  actualizarCosteReroll();
-  actualizarBotonCompra();
+  agregajuegoestilo();
+  actualizacostererol();
+  disponiblecompraboton();
 }
 
-function generarOfertasTienda() {
-  ofertasTienda = shuffle([...Object.keys(DATOS_JUGADAS), CARTA_EXTRA]).slice(0, 3);
-  mejoraSeleccionada = null;
-  storeDescription.textContent = 'Selecciona una carta para ver su efecto.';
-  jugadaBox.textContent = '';
-  playLevelBox.textContent = '';
-  valorBox.textContent = '';
-  multiBox.textContent = '';
-  dibujarOfertasTienda();
+function agregamejorastienda() {
+  const pool = [...Object.keys(datojugadafx), cartaextrafx];
+  if (maxdescartes < 5) pool.push(descartemejorafx);
+  if (maxjugadas < 6) pool.push(jugadamejorafx);
+  pool.push(espaciomejorafx);
+  ofertastienda = aleatoriofuente(pool).slice(0, stocktienda);
+  if (stockscomprados < 2 && ofertasstockpendientes > 0) ofertastienda.push(stockmejorafx);
+  mejoraseleccionada = null;
+  descripciontiendaref.textContent = 'Selecciona un mejorador para saber sus estadisticas de mejora';
+  nombrejugadaref.textContent = '';
+  niveljugadaref.textContent = '';
+  fichasjugadaref.textContent = '';
+  multiplicadorjugadaref.textContent = '';
+  muestramejorastienda();
 }
 
-async function animarAumento(elemento, valorInicial, aumento) {
+async function inflacionindec(elemento, valorInicial, aumento) {
   elemento.textContent = String(valorInicial);
   await delay(220);
   for (let valor = valorInicial + 1; valor <= valorInicial + aumento; valor++) {
@@ -628,216 +780,253 @@ async function animarAumento(elemento, valorInicial, aumento) {
   }
 }
 
-async function comprarMejoraSeleccionada() {
-  if (tiendaOcupada || !mejoraSeleccionada || tokens < COSTO_MEJORA) return;
-  const nombre = mejoraSeleccionada;
-  const esCartaExtra = nombre === CARTA_EXTRA;
-  const valoresAnteriores = esCartaExtra ? null : obtenerValoresJugada(nombre);
-  if (!esCartaExtra && !valoresAnteriores) return;
+async function cierraventatienda() {
+  if (tiendaocupada || !mejoraseleccionada || !puedecomprarmejora(mejoraseleccionada)) return;
+  const nombre = mejoraseleccionada;
+  const coste = costedemejora(nombre);
+  const reemplazastock = nombre === stockmejorafx;
+  const escartaextra = nombre === cartaextrafx;
+  const valoresanteriores = escartaextra ? null : calculavalorjugada(nombre);
+  if (!escartaextra && ![descartemejorafx, jugadamejorafx, espaciomejorafx, stockmejorafx].includes(nombre) && !valoresanteriores) return;
 
-  tiendaOcupada = true;
-  tokens -= COSTO_MEJORA;
-  updateTokens();
-  actualizarCosteReroll();
-  actualizarBotonCompra();
-  nextRoundBtn.disabled = true;
+  tiendaocupada = true;
+  if (coste.tipo === 'tokens') tokens -= coste.valor;
+  if (coste.tipo === 'descartes') descartesrestantes -= coste.valor;
+  if (coste.tipo === 'jugadas') jugadasrestantes -= coste.valor;
+  muestracantidadtoken();
+  actualizacostererol();
+  disponiblecompraboton();
+  siguienterondaref.disabled = true;
 
-  if (esCartaExtra) {
-    cartasExtraPendientes++;
-    valorBox.textContent = `+${cartasExtraPendientes} carta${cartasExtraPendientes === 1 ? '' : 's'}`;
-    storeDescription.textContent = `Carta Extra comprada. Recibirás ${cartasExtraPendientes} al inicio de la próxima ronda.`;
+  if (nombre === descartemejorafx) { maxdescartes = Math.min(5, maxdescartes + 1); descartesrestantes++; }
+  else if (nombre === jugadamejorafx) { maxjugadas = Math.min(6, maxjugadas + 1); jugadasrestantes++; }
+  else if (nombre === espaciomejorafx) maxmano++;
+  else if (nombre === stockmejorafx) {
+    stocktienda = Math.min(5, stocktienda + 1);
+    stockscomprados++;
+    ofertasstockpendientes--;
+    {
+      const poolgratis = [...Object.keys(datojugadafx), cartaextrafx].filter(opcion => !ofertastienda.includes(opcion));
+      if (poolgratis.length) {
+        const gratis = aleatoriofuente(poolgratis)[0];
+        ofertastienda.push(gratis);
+        ofertasgratis.add(gratis);
+      }
+    }
+  }
+  else if (escartaextra) {
+    cartasextrapendientes++;
+    descripciontiendaref.textContent = `Carta Extra comprada, en la siguiente ronda, recibiras ${cartasextrapendientes} cartas en tu mano.`;
     await delay(300);
   } else {
-    await animarAumento(valorBox, valoresAnteriores.fichas, valoresAnteriores.aumentoFichas);
-    await animarAumento(multiBox, valoresAnteriores.multi, valoresAnteriores.aumentoMulti);
-    playLevelBox.textContent = String(valoresAnteriores.nivel);
+    await inflacionindec(fichasjugadaref, valoresanteriores.fichas, valoresanteriores.aumentoFichas);
+    await inflacionindec(multiplicadorjugadaref, valoresanteriores.multi, valoresanteriores.aumentoMulti);
+    niveljugadaref.textContent = String(valoresanteriores.nivel);
     await delay(220);
-    nivelesJugadas[nombre] = valoresAnteriores.nivel + 1;
-    playLevelBox.textContent = String(nivelesJugadas[nombre]);
-    jugadaBox.textContent = nombre;
+    nivelesjugadas[nombre] = valoresanteriores.nivel + 1;
+    niveljugadaref.textContent = String(nivelesjugadas[nombre]);
+    nombrejugadaref.textContent = nombre;
   }
 
-  ofertasTienda = ofertasTienda.filter(oferta => oferta !== nombre);
-  mejoraSeleccionada = null;
-  if (!esCartaExtra) storeDescription.textContent = `Mejora aplicada a ${nombre}. Puedes elegir otra carta o continuar.`;
-  tiendaOcupada = false;
-  nextRoundBtn.disabled = false;
-  dibujarOfertasTienda();
+  ofertastienda = ofertastienda.filter(oferta => oferta !== nombre);
+  ofertasgratis.delete(nombre);
+  if (nombre === stockmejorafx && ofertasstockpendientes > 0 && stockscomprados < 2) ofertastienda.push(stockmejorafx);
+  mejoraseleccionada = null;
+  muestracantidadaccion();
+  if (!escartaextra && !reemplazastock && ![descartemejorafx, jugadamejorafx, espaciomejorafx].includes(nombre)) descripciontiendaref.textContent = `Has mejorado la Jugada de ${nombre}. Elige otra jugada para mejorar, actualizar tienda o continuar a la siguiente ronda`;
+  tiendaocupada = false;
+  siguienterondaref.disabled = false;
+  muestramejorastienda();
 }
 
-function abrirTienda() {
-  levelCompletePanel.hidden = true;
-  storePanel.hidden = false;
-  generarOfertasTienda();
+function abrirtiendafuente() {
+  panelrondacompletaref.hidden = true;
+  paneltiendaref.hidden = false;
+  agregamejorastienda();
 }
 
-function comenzarSiguienteRonda() {
-  storePanel.hidden = true;
-  gameplayArea.hidden = false;
-  puntajeBase = puntajeTransferido;
-  cartasExtraParaInicio = cartasExtraPendientes;
-  cartasExtraPendientes = 0;
-  nivelActual++;
-  objetivoNivel = calcularObjetivo();
-  jugadasRestantes = 4;
-  descartesRestantes = 3;
+function abrirsiguienteronda() {
+  paneltiendaref.hidden = true;
+  zonajuegoref.hidden = false;
+  puntajebase = puntajetransferido;
+  cartasextraparainicio = cartasextrapendientes;
+  cartasextrapendientes = 0;
+  nivelactual++;
+  objetivonivel = calcularnuevobjetivo();
+  jugadasrestantes = maxjugadas;
+  descartesrestantes = maxdescartes;
   start();
 }
 
-rerollBtn.addEventListener('click', () => {
-  if (tiendaOcupada || tokens < costoReroll) return;
-  tokens -= costoReroll;
-  costoReroll++;
-  updateTokens();
-  generarOfertasTienda();
+repetirofertaref.addEventListener('click', () => {
+  if (tiendaocupada || tokens < costoreroll) return;
+  tokens -= costoreroll;
+  costoreroll++;
+  muestracantidadtoken();
+  agregamejorastienda();
 });
-buyUpgradeBtn.addEventListener('click', comprarMejoraSeleccionada);
-nextRoundBtn.addEventListener('click', () => {
-  if (!tiendaOcupada) comenzarSiguienteRonda();
+compramejoraref.addEventListener('click', cierraventatienda);
+siguienterondaref.addEventListener('click', () => {
+  if (!tiendaocupada) abrirsiguienteronda();
 });
 
 // Descartar
-document.getElementById('discardBtn').onclick = async () => {
+document.getElementById('ejecutadescarte').onclick = async () => {
   if (playing) {
     return;
   }
-  if (descartesRestantes <= 0) {
+  if (descartesrestantes <= 0) {
     return;
   }
-  if (selectedOrder.length===0) {
+  if (ordenseleccionado.length===0) {
     return;
   }
   playing=true;
-  descartesRestantes--;
-  updateLimits();
-  const toDiscard=[...selectedOrder];
-  selectedOrder=[];
-  for (const code of toDiscard) {
+  descartesrestantes--;
+  descartespartidatotal++;
+  muestracantidadaccion();
+  const paradescartar=[...ordenseleccionado];
+  ordenseleccionado=[];
+  for (const code of paradescartar) {
     await delay(200);
     const index=hand.findIndex( card=> card.code === code);
     if (index !== -1) {
       const card = hand.splice(index, 1)[0];
       discarded.push(card);
-      renderHand();
-      updateInfo();
+      ingresacartafuente();
+      muestrainformacion();
     }
   }
-  retirarExtrasDeApertura();
-  reponerMano();
-  renderHand();
-  updateInfo();
-  updatePanel();
+  revisacartamano();
+  ingresacartafuente();
+  muestrainformacion();
+  muestrajugadapanel();
   playing = false;
-  cancelBtn.click();
+  cancelarseleccionref.click();
 };
 
-// Jugar
-document.getElementById('playBtn').onclick = async () => {
+/*Jugar*/
+document.getElementById('ejecutajugada').onclick = async () => {
   if (playing) {
     return;
   }
-  if (jugadasRestantes <= 0) {
+  if (jugadasrestantes <= 0) {
     return;
   }
-  if (selectedOrder.length === 0) {
+  if (ordenseleccionado.length === 0) {
+    if (codigovictorialisto && localStorage.getItem('controlesHabilitados') === 'false') {
+      codigovictorialisto = false;
+      mejorllamahesoyam = '';
+      jugadasrestantes--;
+      jugadaspartidatotal++;
+      muestracantidadaccion();
+      puntajepartida += Math.max(0, objetivonivel - acumuladopreviopuntaje());
+      acumuladototalpuntaje();
+      abrirondacompletada();
+    }
     return;
   }
+  codigovictorialisto = false;
+  mejorllamahesoyam = '';
   playing = true;
-  // Se descuenta una jugada porque la jugada efectivamente comienza
-  jugadasRestantes--;
-  updateLimits();
-  const playedCards = [];
-  playedArea.innerHTML = '';
-  const orderToPlay = [...selectedOrder];
-  // Sacar cartas de la mano
-  for (const code of orderToPlay) {const index = hand.findIndex(card => card.code === code);
+  /*Se descuenta una jugada porque la jugada efectivamente comienza*/ 
+  jugadasrestantes--;
+  jugadaspartidatotal++;
+  muestracantidadaccion();
+  const playedcards = [];
+  zonajugadaref.innerHTML = '';
+  const ordenparajugar = [...ordenseleccionado];
+  /*Sacar cartas de la mano*/ 
+  for (const code of ordenparajugar) {const index = hand.findIndex(card => card.code === code);
   if (index === -1) {
     continue;
   }
   const card = hand.splice(index, 1)[0];
-  const cardElement = handEl.querySelector(`[data-code="${code}"]`);
-  if (cardElement) {
-    cardElement.remove();
+  const elementocarta = zonamanoref.querySelector(`[data-code="${code}"]`);
+  if (elementocarta) {
+    elementocarta.remove();
   }
   await delay(100);
-  const playedElement = document.createElement('div');
-  playedElement.className = `card ${card.suit}`;
-  playedElement.dataset.code = card.code;
-  playedElement.innerHTML = `<div>${card.rank}</div> <div class="suit">${card.sym}</div> <div>${card.rank}</div>`;
-  playedArea.appendChild(playedElement);
-  sincronizarTipografiasTablero();
-  playedCards.push(card);
+  const playedelement = document.createElement('div');
+  playedelement.className = `card ${card.suit}`;
+  playedelement.dataset.code = card.code;
+  playedelement.innerHTML = `<div>${card.rank}</div> <div class="suit">${card.sym}</div> <div>${card.rank}</div>`;
+  zonajugadaref.appendChild(playedelement);
+  agregajuegoestilo();
+  playedcards.push(card);
   await delay(100);
   }
-  selectedOrder = [];
-  renderHand();
-  updateInfo();
+  ordenseleccionado = [];
+  ingresacartafuente();
+  muestrainformacion();
 
-  // Detectar jugada
-  const resultado = detectarJugada(playedCards);
+  /*Detectar jugada*/ 
+  const resultado = detectajugadapanel(playedcards);
+  if (resultado.name && resultado.name !== 'Ninguna') {
+    frecuenciajugadapartida[resultado.name] = (frecuenciajugadapartida[resultado.name] || 0) + 1;
+  }
   const cvs = resultado.cvs;
-  const valorBase = resultado.value || 0;
+  const valorbase = resultado.value || 0;
   const multiplicador = resultado.multi || 1;
-  jugadaBox.textContent = resultado.name || '';
-  playLevelBox.textContent = resultado.level || 1;
-  multiBox.textContent = String(multiplicador);
-  let valorActual = valorBase;
-  valorBox.textContent = String(valorActual);
+  nombrejugadaref.textContent = resultado.name || '';
+  niveljugadaref.textContent = resultado.level || 1;
+  multiplicadorjugadaref.textContent = String(multiplicador);
+  let valoractual = valorbase;
+  fichasjugadaref.textContent = String(valoractual);
 
-  // Contar cartas
-  for (const card of playedCards) {
+  /*Contar cartas*/ 
+  for (const card of playedcards) {
     await delay(200);
     if (cvs.has(card.code)) {
-      valorActual += RANK_VALUE[card.rank] || 0;
-      valorBox.textContent = String(valorActual);
+      valoractual += valordimensionfx[card.rank] || 0;
+      fichasjugadaref.textContent = String(valoractual);
     }
   }
 
-  // Resultado final
-  const resultadoFinal = valorActual * multiplicador;
-  puntajePartida += resultadoFinal;
-  updateTotal();
-  resultCurrent.textContent = String(resultadoFinal);
-  resultCurrent.style.opacity = '1';
+  /*Resultado final*/ 
+  const resultadofinal = valoractual * multiplicador;
+  puntajepartida += resultadofinal;
+  acumuladototalpuntaje();
+  resultadopuntajeref.textContent = String(resultadofinal);
+  resultadopuntajeref.style.opacity = '1';
   await delay(500);
-  resultCurrent.style.opacity = '0';
+  resultadopuntajeref.style.opacity = '0';
 
-  // Mandar cartas al descarte
-  const nodes = Array.from(playedArea.children);
+  /*Mandar cartas al descarte*/ 
+  const nodes = Array.from(zonajugadaref.children);
   for (const node of nodes) {
     await delay(200);
     const code = node.dataset.code;
     node.remove();
-    const card = playedCards.find(item => item.code === code);
+    const card = playedcards.find(item => item.code === code);
     if (card) {
       discarded.push(card);
     }
   }
 
-  // Reponer mano
-  retirarExtrasDeApertura();
-  reponerMano();
-  selectedOrder = [];
-  renderHand();
-  updateInfo();
-  updatePanel();
-  updateLimits();
-  // Liberar el juego
+  /*Reponer mano*/ 
+  revisacartamano();
+  ordenseleccionado = [];
+  ingresacartafuente();
+  muestrainformacion();
+  muestrajugadapanel();
+  muestracantidadaccion();
+  /*Liberar el juego*/ 
   playing = false;
-  cancelBtn.click();
-  // Comprobar resultado de la ronda
-  if (puntajeTotal() >= objetivoNivel) {
-    showLevelComplete();
+  cancelarseleccionref.click();
+  /*Comprobar resultado de la ronda*/ 
+  if (acumuladopreviopuntaje() >= objetivonivel) {
+    abrirondacompletada();
     return;
   }
-  if (jugadasRestantes <= 0) {
-    showGameOver();
+  if (jugadasrestantes <= 0) {
+    abrirgover();
     return;
   }
 };
 
-// Detector de jugadas
-function detectarJugada(sel) {
+/*Detector de jugadas*/ 
+function detectajugadapanel(sel) {
   if (sel.length === 0) {
     return {
       name: 'Ninguna',
@@ -852,10 +1041,10 @@ function detectarJugada(sel) {
     counts[card.rank] = (counts[card.rank] || 0) + 1;
   });
   const values = Object.values(counts);
-  const sameSuit = sel.length > 0 && sel.every(card => card.suit === sel[0].suit);
-  const indexSet = new Set(sel.map(card => RANKS.indexOf(card.rank)));
-  // Escaleras
-  function isCircularSequence(set) {
+  const mismopalo = sel.length > 0 && sel.every(card => card.suit === sel[0].suit);
+  const conjuntoindices = new Set(sel.map(card => dimensionfx.indexOf(card.rank)));
+  /*Escaleras*/ 
+  function detectasecuenciajugada(set) {
     if (set.size < sel.length) {
       return false;
     }
@@ -874,65 +1063,65 @@ function detectarJugada(sel) {
     }
     return false;
   }
-  const isSequence = isCircularSequence(indexSet);
+  const haysecuencia = detectasecuenciajugada(conjuntoindices);
   let name = '';
   let level = 1;
   let value = 0;
   let multi = 1;
   const cvs = new Set();
-  // Escalera Color
-  if (sel.length === 5 && sameSuit && isSequence) {
+  /*Escalera Color*/ 
+  if (sel.length === 5 && mismopalo && haysecuencia) {
     name = 'Escalera Color';
     value = 100;
     multi = 8;
     sel.forEach(card => cvs.add(card.code));
   }
-  // Escalera
-  else if (sel.length === 5 && isSequence) {
+  /*Escalera*/ 
+  else if (sel.length === 5 && haysecuencia) {
     name = 'Escalera';
     value = 30;
     multi = 4;
     sel.forEach(card => cvs.add(card.code));
   }
-  // Color
-  else if (sel.length === 5 && sameSuit) {
+  /*Color*/ 
+  else if (sel.length === 5 && mismopalo) {
     name = 'Color';
     value = 35;
     multi = 4;
     sel.forEach(card => cvs.add(card.code));
   }
-  // Poker
+  /*Poker*/ 
   else if (values.includes(4)) {
     name = 'Póker';
     value = 60;
     multi = 7;
-    const fourRank = Object.keys(counts).find(rank => counts[rank] === 4);
+    const rangopoker = Object.keys(counts).find(rank => counts[rank] === 4);
     sel.forEach(card => {
-      if (card.rank === fourRank) {
+      if (card.rank === rangopoker) {
         cvs.add(card.code);
       }
     });
   }
-  // Full
+  /*Full*/
   else if (values.includes(3) && values.includes(2)) {
     name = 'Full';
     value = 40;
     multi = 4;
     sel.forEach(card => cvs.add(card.code));
   }
-  // Trio
+  /*Trio*/
   else if (values.includes(3)) {
     name = 'Trío';
     value = 30;
     multi = 3;
-    const trioRank = Object.keys(counts).find(rank => counts[rank] === 3);
+    const triorank = Object.keys(counts).find(rank => counts[rank] === 3);
     sel.forEach(card => {
-      if (card.rank === trioRank) {
+      if (card.rank === triorank) {
         cvs.add(card.code);
       }
     });
   }
-  // Doble Par
+  /*Doble Par*/
   else if (values.filter(value => value === 2).length === 2) {
     name = 'Doble Par';
     value = 20;
@@ -944,41 +1133,41 @@ function detectarJugada(sel) {
       }
     });
   }
-  // Par
+  /*Par*/
   else if (values.includes(2)) {
     name = 'Par';
     value = 10;
     multi = 2;
-    const pairRank = Object.keys(counts).find(rank =>counts[rank] === 2);
+    const rangopar = Object.keys(counts).find(rank =>counts[rank] === 2);
     sel.forEach(card => {
-      if (card.rank === pairRank) {
+      if (card.rank === rangopar) {
         cvs.add(card.code);
       }
     });
   }
-  // Carta Alta
+  /*Carta Alta*/ 
   else {
     name = 'Carta Alta';
     value = 5;
     multi = 1;
-    let bestIndex = Infinity;
-    let bestCode = null;
+    let indicemejor = Infinity;
+    let codigomejor = null;
     for (const card of sel) {
-      const index = RANKS.indexOf(card.rank);
-      if (index < bestIndex) {
-        bestIndex = index;
-        bestCode = card.code;
+      const index = dimensionfx.indexOf(card.rank);
+      if (index < indicemejor) {
+        indicemejor = index;
+        codigomejor = card.code;
       }
     }
-    if (bestCode) {
-      cvs.add(bestCode);
+    if (codigomejor) {
+      cvs.add(codigomejor);
     }
   }
-  const estadisticasJugada = DATOS_JUGADAS[name];
-  level = nivelesJugadas[name] || 1;
-  if (estadisticasJugada) {
-    value = estadisticasJugada.fichas + (level - 1) * estadisticasJugada.aumentoFichas;
-    multi = estadisticasJugada.multi + (level - 1) * estadisticasJugada.aumentoMulti;
+  const estadisticasjugada = datojugadafx[name];
+  level = nivelesjugadas[name] || 1;
+  if (estadisticasjugada) {
+    value = estadisticasjugada.fichas + (level - 1) * estadisticasjugada.aumentoFichas;
+    multi = estadisticasjugada.multi + (level - 1) * estadisticasjugada.aumentoMulti;
   }
   return {
     name,
@@ -989,84 +1178,143 @@ function detectarJugada(sel) {
   };
 };
 
-// Nivel completado
-function showLevelComplete() {
-  detenerCronometro();
-  const tokensPorJugadas = jugadasRestantes * 2;
-  const tokensPorDescartes = descartesRestantes;
-  const tokensGanados = 3 + tokensPorJugadas + tokensPorDescartes;
-  puntajeTransferido = puntajeTotal();
-  tokens += tokensGanados;
-  updateTokens();
-  const marcaTokensJugadas = tokensPorJugadas > 0 ? ` (<span class="t-amarillo">${'$'.repeat(tokensPorJugadas)}</span>)` : '';
-  const marcaTokensDescartes = tokensPorDescartes > 0 ? ` (<span class="t-amarillo">${'$'.repeat(tokensPorDescartes)}</span>)` : '';
-  document.getElementById('levelCompleteTitle').textContent = `¡Ronda ${nivelActual} completada!`;
-  document.getElementById('rewardObjective').innerHTML = `Objetivo: ${objetivoNivel} (<span class="t-amarillo">${'$'.repeat(3)}</span>)`;
-  document.getElementById('rewardRemainingPlays').innerHTML = `Jugadas restantes: <span class="t-azul">${jugadasRestantes}</span>${marcaTokensJugadas}`;
-  document.getElementById('rewardRemainingDiscards').innerHTML = `Descartes restantes: <span class="t-rojo">${descartesRestantes}</span>${marcaTokensDescartes}`;
-  document.getElementById('rewardBase').textContent = `Puntaje acumulado anterior: ${puntajeBase}`;
-  document.getElementById('rewardPlays').textContent = `Puntaje de esta partida: ${puntajePartida}`;
-  document.getElementById('rewardTime').textContent = `Tiempo: ${formatearTiempo(segundosPartida)}`;
-  document.getElementById('rewardTokens').textContent = `Tokens Conseguidos: ${tokensGanados}`;
-  gameplayArea.hidden = true;
-  storePanel.hidden = true;
-  levelCompletePanel.hidden = false;
+/*Nivel completado*/
+function abrirondacompletada() {
+  detienetiempo();
+  const tokensporjugadas = jugadasrestantes * 2;
+  const tokenspordescartes = descartesrestantes;
+  const tokensganados = 3 + tokensporjugadas + tokenspordescartes;
+  puntajetransferido = acumuladopreviopuntaje();
+  tokens += tokensganados;
+  victoriasderonda++;
+  if (victoriasderonda % 4 === 0 && stockscomprados < 2) ofertasstockpendientes++;
+  muestracantidadtoken();
+  const marcatokensjugadas = tokensporjugadas > 0 ? ` (<span class="t-amarillo">${'$'.repeat(tokensporjugadas)}</span>)` : '';
+  const marcatokensdescartes = tokenspordescartes > 0 ? ` (<span class="t-amarillo">${'$'.repeat(tokenspordescartes)}</span>)` : '';
+  document.getElementById('titulorondacompleta').textContent = `¡Ronda ${nivelactual} completada!`;
+  document.getElementById('objetivorecompensa').innerHTML = `Objetivo: ${objetivonivel} (<span class="t-amarillo">${'$'.repeat(3)}</span>)`;
+  document.getElementById('jugadarecompensa').innerHTML = `Jugadas restantes: <span class="t-azul">${jugadasrestantes}</span>${marcatokensjugadas}`;
+  document.getElementById('descarterecompensa').innerHTML = `Descartes restantes: <span class="t-rojo">${descartesrestantes}</span>${marcatokensdescartes}`;
+  document.getElementById('puntajeanterior').textContent = `Puntaje acumulado anterior: ${puntajebase}`;
+  document.getElementById('puntajeronda').textContent = `Puntaje de esta partida: ${puntajepartida}`;
+  document.getElementById('tiemporecompensa').textContent = `Tiempo: ${registraresultadotiempo(segundospartida)}`;
+  document.getElementById('tokenrecompensa').textContent = `Tokens Conseguidos: ${tokensganados}`;
+  if (nivelactual >= rondamaximafx && !infinitoactivo) {
+      abrirvictoria();
+      return;
+  }
+  musicacierreonda();
+  zonajuegoref.hidden = true;
+  paneltiendaref.hidden = true;
+  panelrondacompletaref.hidden = false;
 };
 
-// Game Over
-function showGameOver() {
-  detenerCronometro();
-  reproducirMusicaGameOver();
-  gameplayArea.hidden = true;
-  levelCompletePanel.hidden = true;
-  storePanel.hidden = true;
-  gameOverPanel.hidden = false;
+function abrirvictoria() {
+  detienetiempo();
+  zonajuegoref.hidden = true;
+  panelrondacompletaref.hidden = true;
+  paneltiendaref.hidden = true;
+  panelderrotaref.hidden = true;
+  panelvictoriaref.hidden = false;
+  document.getElementById('infinito').hidden = infinitoactivo;
+  document.getElementById('limiterondas').textContent = infinitoactivo ? '/∞' : '/10';
+  document.body.classList.remove('game-over-state');
+  musicavictoria();
+  document.getElementById('victoriapuntaje').textContent = `Puntaje final: ${acumuladopreviopuntaje()}`;
+  document.getElementById('victoriatiempo').textContent = `Tiempo total: ${registraresultadotiempo(tiempototalpartida())}`;
+  document.getElementById('victoriajugadas').textContent = `Jugadas realizadas: ${jugadaspartidatotal}`;
+  document.getElementById('victoriadescartes').textContent = `Descartes realizados: ${descartespartidatotal}`;
+  document.getElementById('victoriamejorjugada').textContent = `Jugada más usada: ${jugadamasusada()}`;
+}
+
+/*Gover*/
+function abrirgover() {
+  detienetiempo();
+  musicagover();
+  zonajuegoref.hidden = true;
+  panelrondacompletaref.hidden = true;
+  paneltiendaref.hidden = true;
+  panelderrotaref.hidden = false;
+  panelvictoriaref.hidden = true;
   document.body.classList.add('game-over-state');
-  const total = puntajeTotal();
-  document.getElementById('gameOverLevel').textContent = `Rondas alcanzadas: ${nivelActual}`;
-  document.getElementById('gameOverObjective').textContent = `Objetivo: ${objetivoNivel}`;
-  document.getElementById('gameOverBase').textContent = `Puntaje acumulado anterior: ${puntajeBase}`;
-  document.getElementById('gameOverScore').textContent = `Puntaje de esta partida: ${puntajePartida}`;
-  document.getElementById('gameOverTotal').textContent = `Puntaje total: ${total}`;
-  document.getElementById('gameOverDifference').textContent = `Diferencia: ${total - objetivoNivel}`;
-  document.getElementById('gameOverTime').textContent = `Tiempo: ${formatearTiempo(segundosPartida)}`;
+  const total = acumuladopreviopuntaje();
+  document.getElementById('rondaderrota').textContent = `Rondas alcanzadas: ${nivelactual}`;
+  document.getElementById('objetivoderrota').textContent = `Objetivo: ${objetivonivel}`;
+  document.getElementById('puntajeanteriorderrota').textContent = `Puntaje acumulado anterior: ${puntajebase}`;
+  document.getElementById('puntajerondaactual').textContent = `Puntaje de esta partida: ${puntajepartida}`;
+  document.getElementById('puntajetotalderrota').textContent = `Puntaje total: ${total}`;
+  document.getElementById('diferenciaobjetivo').textContent = `Diferencia: ${total - objetivonivel}`;
+  document.getElementById('tiempoderrota').textContent = `Tiempo: ${registraresultadotiempo(segundospartida)}`;
+  document.getElementById('tiempototalderrota').textContent = `Tiempo total: ${registraresultadotiempo(tiempototalpartida())}`;
+  document.getElementById('jugadasderrota').textContent = `Jugadas realizadas: ${jugadaspartidatotal}`;
+  document.getElementById('descartesderrota').textContent = `Descartes realizados: ${descartespartidatotal}`;
+  document.getElementById('mejorjugadaderrota').textContent = `Jugada más usada: ${jugadamasusada()}`;
 };
 
-// Continuar al siguiente nivel
-continueBtn.onclick = () => {
-  levelCompletePanel.hidden = true;
-  abrirTienda();
+/*Continuar al siguiente nivel*/
+botoncontinuarref.onclick = () => {
+  panelrondacompletaref.hidden = true;
+  abrirtiendafuente();
 };
 
-// Reiniciar después de Game Over
-document.getElementById('restartBtn').onclick = () => {
-  limpiarAudioGameOver();
-  segundosPartida = 0;
-  puntajeBase = 0;
-  puntajePartida = 0;
-  puntajeTransferido = 0;
-  nivelActual = 1;
-  objetivoNivel = calcularObjetivo(1, 0);
-  jugadasRestantes = 4;
-  descartesRestantes = 3;
-  tokens = TOKENS_INICIALES;
-  costoReroll = 1;
-  nivelesJugadas = Object.fromEntries(Object.keys(DATOS_JUGADAS).map(nombre => [nombre, 1]));
-  cartasExtraPendientes = 0;
-  cartasExtraParaInicio = 0;
-  codigosCartaExtraApertura.clear();
-  limpiarExtrasEnPrimeraAccion = false;
-  storePanel.hidden = true;
+/*Reiniciar después de Gover*/
+document.getElementById('reiniciarpartida').onclick = () => {
+  reiniciamusicagover();
+  detenermusicavictoria();
+  segundospartida = 0;
+  iniciotiempototalpartida = null;
+  jugadaspartidatotal = 0;
+  descartespartidatotal = 0;
+  frecuenciajugadapartida = {};
+  puntajebase = 0;
+  puntajepartida = 0;
+  puntajetransferido = 0;
+  nivelactual = 1;
+  infinitoactivo = false;
+  victoriasderonda = 0;
+  maxjugadas = 4;
+  maxdescartes = 3;
+  maxmano = manomaximafx;
+  stocktienda = 3;
+  stockscomprados = 0;
+  ofertasstockpendientes = 0;
+  ofertasgratis = new Set();
+  objetivonivel = calcularnuevobjetivo(1, 0);
+  jugadasrestantes = maxjugadas;
+  descartesrestantes = maxdescartes;
+  tokens = tokensinicialesfx;
+  costoreroll = 1;
+  nivelesjugadas = Object.fromEntries(Object.keys(datojugadafx).map(nombre => [nombre, 1]));
+  cartasextrapendientes = 0;
+  cartasextraparainicio = 0;
+  paneltiendaref.hidden = true;
   start();
 };
 
-document.getElementById('mainMenuBtn').onclick = () => {
-  const regresarConAvivaPastoral = window.avivaPastoralSonando === true;
-  limpiarAudioGameOver();
-  window.location.href = `../index.html${regresarConAvivaPastoral ? '?avivaPastoral=1' : ''}`;
+document.getElementById('accesomenu').onclick = () => {
+  const buclepastoralactiva = window.avivaPastoralSonando === true;
+  reiniciamusicagover();
+  detenermusicavictoria();
+  window.location.href = `../index.html${buclepastoralactiva ? '?avivaPastoral=1' : ''}`;
 };
 
-const CONTROLES_JUEGO = {
+document.getElementById('reiniciardesdevictoria').onclick = () => document.getElementById('reiniciarpartida').click();
+document.getElementById('menudesdevictoria').onclick = () => document.getElementById('accesomenu').click();
+document.getElementById('infinito').onclick = () => {
+  infinitoactivo = true;
+  document.getElementById('limiterondas').textContent = '/∞';
+  document.getElementById('infinito').hidden = true;
+  panelvictoriaref.hidden = true;
+  puntajebase = puntajetransferido;
+  puntajepartida = 0;
+  nivelactual++;
+  objetivonivel = calcularnuevobjetivo();
+  jugadasrestantes = maxjugadas;
+  descartesrestantes = maxdescartes;
+  start();
+};
+
+const controlesjuegofx = {
     PLAY: localStorage.getItem('keyPlay') || 'Enter',
     DISCARD: localStorage.getItem('keyDiscard') || 'Backspace',
     CANCEL: localStorage.getItem('keyCancel') || ' ',
@@ -1074,144 +1322,162 @@ const CONTROLES_JUEGO = {
     DECK: localStorage.getItem('keyDeck') || 'e'
 };
 
-// Escuchador global de teclado en partida
+/*Lector del teclado*/
+document.addEventListener('keydown', (evento) => {
+    if (document.getElementById('pantallacarga').style.visibility !== 'hidden' ||
+        localStorage.getItem('controlesHabilitados') !== 'false' ||
+        playing || ordenseleccionado.length > 0 || !panelrondacompletaref.hidden ||
+        !paneltiendaref.hidden || !panelderrotaref.hidden || !panelvictoriaref.hidden) {
+        mejorllamahesoyam = '';
+        codigovictorialisto = false;
+        return;
+    }
+    if (evento.key.length !== 1 || !/^[a-z]$/i.test(evento.key)) {
+        mejorllamahesoyam = '';
+        codigovictorialisto = false;
+        return;
+    }
+    mejorllamahesoyam = (mejorllamahesoyam + evento.key.toUpperCase()).slice(-hesoyamfx.length);
+    codigovictorialisto = mejorllamahesoyam === hesoyamfx;
+});
+
 document.addEventListener('keydown', (evento) => {
     if (document.getElementById('pantallacarga').style.visibility !== 'hidden') return;
-    const tecladoActivo = localStorage.getItem('controlesHabilitados') !== 'false';
-    if (!tecladoActivo) return;
+    const tecladoactivo = localStorage.getItem('controlesHabilitados') !== 'false';
+    if (!tecladoactivo) return;
 
-    // Si hay animaciones activas o un modal abierto (Baraja, Tienda, Game Over), bloquear teclado
-    if (playing || document.querySelector('.modal-back.open') || (levelCompletePanel && !levelCompletePanel.hidden) || (storePanel && !storePanel.hidden) || (gameOverPanel && !gameOverPanel.hidden)) return;
+    /*Si hay animaciones activas o un modal abierto (Baraja, Tienda, Gover), bloquear teclado*/
+    if (playing || document.querySelector('.modal-back.open') || (panelrondacompletaref && !panelrondacompletaref.hidden) || (paneltiendaref && !paneltiendaref.hidden) || (panelderrotaref && !panelderrotaref.hidden)) return;
 
-    const teclaPresionada = evento.key.toLowerCase();
+    const teclapresionada = evento.key.toLowerCase();
 
-    // 1. Botón Jugar Mano
-    if (teclaPresionada === CONTROLES_JUEGO.PLAY.toLowerCase() || (CONTROLES_JUEGO.PLAY === 'Enter' && evento.key === 'Enter')) {
+    /*Botón Jugar Mano*/
+    if (teclapresionada === controlesjuegofx.PLAY.toLowerCase() || (controlesjuegofx.PLAY === 'Enter' && evento.key === 'Enter')) {
         evento.preventDefault();
-        document.getElementById('playBtn').click();
+        document.getElementById('ejecutajugada').click();
     }
-    // 2. Botón Descartar (Evita retroceder de página en navegadores antiguos)
-    else if (teclaPresionada === CONTROLES_JUEGO.DISCARD.toLowerCase() || (CONTROLES_JUEGO.DISCARD === 'Backspace' && evento.key === 'Backspace')) {
+    /*Botón Descartar (Evita retroceder de página en navegadores antiguos)*/
+    else if (teclapresionada === controlesjuegofx.DISCARD.toLowerCase() || (controlesjuegofx.DISCARD === 'Backspace' && evento.key === 'Backspace')) {
         evento.preventDefault();
-        document.getElementById('discardBtn').click();
+        document.getElementById('ejecutadescarte').click();
     }
-    // 3. Botón X (Deseleccionar todo / Cancelar selección)
-    else if (teclaPresionada === CONTROLES_JUEGO.CANCEL.toLowerCase() || (CONTROLES_JUEGO.CANCEL === 'SPACE' && evento.code === 'Space')) {
+    /*Botón X (Deseleccionar todo / Cancelar selección)*/
+    else if (teclapresionada === controlesjuegofx.CANCEL.toLowerCase() || (controlesjuegofx.CANCEL === 'SPACE' && evento.code === 'Space')) {
         evento.preventDefault(); // Evita que el espacio haga scroll hacia abajo en la pantalla
-        document.getElementById('cancelSelect').click();
+        document.getElementById('cancelarseleccion').click();
     }
-    // 4. Botón Ordenar por Categoría / Palo
-    else if (teclaPresionada === CONTROLES_JUEGO.SORT.toLowerCase()) {
-        document.getElementById('sortBtn').click();
+    /*Botón Ordenar por Categoría / Palo*/
+    else if (teclapresionada === controlesjuegofx.SORT.toLowerCase()) {
+        document.getElementById('botonordenar').click();
     }
-    // 5. Botón Abrir Baraja
-    else if (teclaPresionada === CONTROLES_JUEGO.DECK.toLowerCase()) {
-        document.getElementById('deckBtn').click();
+    /*Botón Abrir Baraja*/
+    else if (teclapresionada === controlesjuegofx.DECK.toLowerCase()) {
+        document.getElementById('botonbaraja').click();
     }
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  sincronizarTipografiaPantallaCarga();
-  const barra = document.getElementById("barra-progreso");
+  agregacargaestilo();
+  const barra = document.getElementById("muestrabarracarga");
   const contador = document.getElementById("contador");
-  const pantallaCarga = document.getElementById("pantallacarga");
-  const juegoEstablecido = document.getElementById("tu-juego-establecido");
-  const mensajeInicio = document.getElementById("mensaje-inicio");
+  const pantallacarga = document.getElementById("pantallacarga");
+  const juegoestablecido = document.getElementById("tableropartida");
+  const mensajeinicio = document.getElementById("muestrainiciarcarga");
   let progreso = 0;
-  let cargaCompleta = false;
+  let cargacompleta = false;
 
   const intervalo = setInterval(() => {
     progreso += Math.floor(Math.random() * 4) + 1; 
     if (progreso >= 100) {
       progreso = 100;
       clearInterval(intervalo);
-      cargaCompleta = true;
-      if (mensajeInicio) mensajeInicio.style.display = "block";
-      document.addEventListener("keydown", iniciarPartida);
-      document.addEventListener("click", iniciarPartida);
+      cargacompleta = true;
+      if (mensajeinicio) mensajeinicio.style.display = "block";
+      document.addEventListener("keydown", removercargastart);
+      document.addEventListener("click", removercargastart);
     }
     if (barra) barra.value = progreso;
     if (contador) contador.textContent = `${progreso}%`;
   }, 30);
 
-  function iniciarPartida() {
-    if (cargaCompleta) {
-      document.removeEventListener("keydown", iniciarPartida);
-      document.removeEventListener("click", iniciarPartida);
-      if (pantallaCarga) {
-        pantallaCarga.style.opacity = "0";
-        pantallaCarga.style.visibility = "hidden";
+  function removercargastart() {
+    if (cargacompleta) {
+      document.removeEventListener("keydown", removercargastart);
+      document.removeEventListener("click", removercargastart);
+      if (pantallacarga) {
+        pantallacarga.style.opacity = "0";
+        pantallacarga.style.visibility = "hidden";
       }
-      if (juegoEstablecido) juegoEstablecido.style.display = "block"; 
+      if (juegoestablecido) juegoestablecido.style.display = "block"; 
       
       start();
-      sincronizarTipografiasTablero();
+      agregajuegoestilo();
     }
   }
 });
-function sincronizarTipografiasTablero() {
-  const modoFuente = localStorage.getItem("modoFuente") || "simplificado";
-  const fuenteGlobal = localStorage.getItem("fuenteGlobal") || "'Times New Roman', Times, serif";
-  const fuenteBotones = localStorage.getItem("fuenteBotones") || "'Times New Roman', Times, serif";
-  const fuenteTextos = localStorage.getItem("fuenteTextos") || "'Times New Roman', Times, serif";
-  const fuenteCuadros = localStorage.getItem("fuenteCuadros") || "'Times New Roman', Times, serif";
-  const fuenteCartas = localStorage.getItem("fuenteCartas") || "'Times New Roman', Times, serif";
-  const tamanoGlobal = localStorage.getItem("tamanoGlobal") || "14";
-  const tamanoBotones = localStorage.getItem("tamanoBotones") || "19.6";
-  const tamanoTextos = localStorage.getItem("tamanoTextos") || "14";
-  const tamanoCuadros = localStorage.getItem("tamanoCuadros") || "13";
-  const boldGlobal = localStorage.getItem("boldGlobal") === "true";
-  const boldBotones = localStorage.getItem("boldBotones") === "true";
-  const boldTextos = localStorage.getItem("boldTextos") === "true";
-  const boldCuadros = localStorage.getItem("boldCuadros") === "true";
-  const boldCartas = localStorage.getItem("boldCartas") !== "false";
-  const textos = modoFuente === "simplificado"
-    ? { fuente: fuenteGlobal, tamano: tamanoGlobal, bold: boldGlobal }
-    : { fuente: fuenteTextos, tamano: tamanoTextos, bold: boldTextos };
-  const botones = modoFuente === "simplificado"
+function agregajuegoestilo() {
+  const modofuente = localStorage.getItem("modoFuente") || "simplificado";
+  const fuenteglobal = localStorage.getItem("fuenteGlobal") || "'Times New Roman', Times, serif";
+  const fuentebotones = localStorage.getItem("fuenteBotones") || "'Times New Roman', Times, serif";
+  const fuentetextos = localStorage.getItem("fuenteTextos") || "'Times New Roman', Times, serif";
+  const fuentecuadros = localStorage.getItem("fuenteCuadros") || "'Times New Roman', Times, serif";
+  const fuentecartas = localStorage.getItem("fuenteCartas") || "'Times New Roman', Times, serif";
+  const tamanoglobal = localStorage.getItem("tamanoGlobal") || "14";
+  const tamanobotones = localStorage.getItem("tamanoBotones") || "19.6";
+  const tamanotextos = localStorage.getItem("tamanoTextos") || "14";
+  const tamanocuadros = localStorage.getItem("tamanoCuadros") || "13";
+  const boldglobal = localStorage.getItem("boldGlobal") === "true";
+  const boldbotones = localStorage.getItem("boldBotones") === "true";
+  const boldtextos = localStorage.getItem("boldTextos") === "true";
+  const boldcuadros = localStorage.getItem("boldCuadros") === "true";
+  const boldcartas = localStorage.getItem("boldCartas") !== "false";
+  const textos = modofuente === "simplificado"
+    ? { fuente: fuenteglobal, tamano: tamanoglobal, bold: boldglobal }
+    : { fuente: fuentetextos, tamano: tamanotextos, bold: boldtextos };
+  const botones = modofuente === "simplificado"
     ? textos
-    : { fuente: fuenteBotones, tamano: tamanoBotones, bold: boldBotones };
-  const cuadros = modoFuente === "simplificado"
+    : { fuente: fuentebotones, tamano: tamanobotones, bold: boldbotones };
+  const cuadros = modofuente === "simplificado"
     ? textos
-    : { fuente: fuenteCuadros, tamano: tamanoCuadros, bold: boldCuadros };
+    : { fuente: fuentecuadros, tamano: tamanocuadros, bold: boldcuadros };
   const aplicar = (elemento, estilo) => {
     elemento.style.setProperty('font-family', estilo.fuente, 'important');
     elemento.style.setProperty('font-size', `${estilo.tamano}px`, 'important');
     elemento.style.setProperty('font-weight', estilo.bold ? 'bold' : 'normal', 'important');
   };
-  const raizJuego = document.getElementById('tu-juego-establecido') || document.body;
-  raizJuego.querySelectorAll('*').forEach(elemento => {
+  const raizjuego = document.getElementById('tableropartida') || document.body;
+  raizjuego.querySelectorAll('*').forEach(elemento => {
     if (elemento.closest('button')) aplicar(elemento, botones);
-    else if (elemento.closest('.cuadro-marcador-retro, .visor-estatico-hueco, .visor-incrustado-9c, #muestraCuadro')) aplicar(elemento, cuadros);
+    else if (elemento.closest('.cuadrointerno, .visorenhueco, .visor-incrustado-9c, #cuadroejemploestilo')) aplicar(elemento, cuadros);
     else aplicar(elemento, textos);
   });
-  aplicar(raizJuego, textos);
-  const cartas = raizJuego.querySelectorAll('.card');
-  const tamanoCartas = localStorage.getItem("tamanoCartas") || "20";
-  const tamanoPaloCarta = localStorage.getItem("tamanoPaloCarta") || "24";
-  const anchoCarta = localStorage.getItem("anchoCarta") || "76";
-  const altoCarta = localStorage.getItem("altoCarta") || "112";
+  aplicar(raizjuego, textos);
+  const cartas = raizjuego.querySelectorAll('.card');
+  const tamanocartas = localStorage.getItem("tamanoCartas") || "20";
+  const palotamanoestilo = localStorage.getItem("palotamanoestilo") || "24";
+  const anchotamanocarta = localStorage.getItem("anchotamanocarta") || "76";
+  const altotamanocarta = localStorage.getItem("altotamanocarta") || "112";
   cartas.forEach(carta => {
-    carta.style.setProperty('font-family', fuenteCartas, 'important');
-    carta.style.setProperty('font-size', `${tamanoCartas}px`, 'important');
-    carta.style.setProperty('font-weight', boldCartas ? 'bold' : 'normal', 'important');
-    carta.style.setProperty('width', `${anchoCarta}px`, 'important');
-    carta.style.setProperty('height', `${altoCarta}px`, 'important');
+    carta.style.setProperty('font-family', fuentecartas, 'important');
+    carta.style.setProperty('font-size', `${tamanocartas}px`, 'important');
+    carta.style.setProperty('font-weight', boldcartas ? 'bold' : 'normal', 'important');
+    carta.style.setProperty('width', `${anchotamanocarta}px`, 'important');
+    carta.style.setProperty('height', `${altotamanocarta}px`, 'important');
     carta.querySelectorAll(':scope > div:not(.suit):not(.order-badge)').forEach(letra => {
-      letra.style.setProperty('font-family', fuenteCartas, 'important');
-      letra.style.setProperty('font-size', `${tamanoCartas}px`, 'important');
-      letra.style.setProperty('font-weight', boldCartas ? 'bold' : 'normal', 'important');
+      letra.style.setProperty('font-family', fuentecartas, 'important');
+      letra.style.setProperty('font-size', `${tamanocartas}px`, 'important');
+      letra.style.setProperty('font-weight', boldcartas ? 'bold' : 'normal', 'important');
     });
     const palo = carta.querySelector('.suit');
     if (palo) {
-      palo.style.setProperty('font-family', fuenteCartas, 'important');
-      palo.style.setProperty('font-size', `${tamanoPaloCarta}px`, 'important');
-      palo.style.setProperty('font-weight', boldCartas ? 'bold' : 'normal', 'important');
+      palo.style.setProperty('font-family', fuentecartas, 'important');
+      palo.style.setProperty('font-size', `${palotamanoestilo}px`, 'important');
+      palo.style.setProperty('font-weight', boldcartas ? 'bold' : 'normal', 'important');
     }
   });
 }
 
-function sincronizarTipografiaPantallaCarga() {
+function agregacargaestilo() {
   const modo = localStorage.getItem('modoFuente') || 'simplificado';
   const familia = modo === 'simplificado'
     ? (localStorage.getItem('fuenteGlobal') || "'Times New Roman', Times, serif")
@@ -1222,14 +1488,14 @@ function sincronizarTipografiaPantallaCarga() {
   const negrita = modo === 'simplificado'
     ? localStorage.getItem('boldGlobal') === 'true'
     : localStorage.getItem('boldTextos') === 'true';
-  document.querySelectorAll('#texto-carga, #texto-carga *, #mensaje-inicio').forEach(elemento => {
+  document.querySelectorAll('#muestratextocarga, #muestratextocarga *, #muestrainiciarcarga').forEach(elemento => {
     elemento.style.setProperty('font-family', familia, 'important');
     elemento.style.setProperty('font-size', `${tamano}px`, 'important');
     elemento.style.setProperty('font-weight', negrita ? 'bold' : 'normal', 'important');
   });
 }
 
-function cargarFuentesExternasEnPartida() {
+function agregaexternoestilo() {
   const fuentes = JSON.parse(localStorage.getItem('fuentesexternas')) || [];
   fuentes.forEach(fuente => {
     if (fuente.metodo === 'archivo') {
@@ -1244,9 +1510,9 @@ function cargarFuentesExternasEnPartida() {
       } catch {
         return;
       }
-      const yaExiste = Array.from(document.querySelectorAll('link[data-fuente-externa]'))
+      const yaexiste = Array.from(document.querySelectorAll('link[data-fuente-externa]'))
         .some(enlace => enlace.href === url);
-      if (!yaExiste) {
+      if (!yaexiste) {
         const enlace = document.createElement('link');
         enlace.rel = 'stylesheet';
         enlace.href = url;
@@ -1257,5 +1523,5 @@ function cargarFuentesExternasEnPartida() {
   });
 }
 
-cargarFuentesExternasEnPartida();
+agregaexternoestilo();
 /* fin del script */
