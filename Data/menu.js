@@ -1,9 +1,20 @@
-/*BALAN v0.7 - menu.js - JavaScript de index.html*/
+/*BALAN v0.7.1 - menu.js - JavaScript de index.html*/
 
 const reproductorMusica = document.getElementById("backgroundMusic");
 const AVIVA_PASTORAL_PARAM = "avivaPastoral";
 const activarAvivaPastoralEnMenu = new URLSearchParams(window.location.search).get(AVIVA_PASTORAL_PARAM) === "1";
+let condicionmostrarinicio = null;
 
+function mostrarbienvenidamenu() {
+    const cajaContenido = document.getElementById('contenedorinterior');
+    if (!cajaContenido) return;
+    condicionmostrarinicio = null;
+    cajaContenido.className = "content-box bienvenidap";
+    cajaContenido.innerHTML = `
+        <h2>Bienvenido a Balan</h2>
+        <p>Selecciona una opción del menú</p>
+    `;
+}
 if (activarAvivaPastoralEnMenu) {
     document.body.classList.add("aviva-pastoral-activa");
     document.querySelectorAll(".logocarga, .logo-menu").forEach(logo => {
@@ -189,6 +200,11 @@ document.getElementById('accesojuego').onclick = () => {
 
 document.getElementById('accesocreditos').onclick = () => {
     const cajaContenido = document.getElementById('contenedorinterior');
+    if (condicionmostrarinicio === 'creditos') {
+        mostrarbienvenidamenu();
+        return;
+    }
+    condicionmostrarinicio = 'creditos';
     if (cajaContenido) cajaContenido.className = "content-box cuadroexterno";
     cajaContenido.innerHTML = `
         <h2>CRÉDITOS</h2>
@@ -247,9 +263,111 @@ document.getElementById('accesocreditos').onclick = () => {
         <a href="https://x.com/Oivot_">https://x.com/Oivot_</a>
     `;
 };
+document.getElementById('accesocomojugar').onclick = () => {
+    const cajaContenido = document.getElementById('contenedorinterior');
+    if (condicionmostrarinicio === 'comojugar') {
+        mostrarbienvenidamenu();
+        return;
+    }
+    condicionmostrarinicio = 'comojugar';
+    if (!cajaContenido) return;
 
+    cajaContenido.className = "content-box cuadroexterno";
+    cajaContenido.innerHTML = `
+    <h2>COMO JUGAR</h2>
+
+    <p>-Tienes 8 cartas disponibles a la mano al empezar la partida, puedes seleccionar hasta 5 cartas</p>
+
+    <p>-La jugada que tengas seleccionado en la misma te asignara los respectivos puntajes</p>
+
+    <div class="cuadrointerno" style="max-width:100%; overflow-x:auto; margin:12px 0 20px;">
+        <table style="width:100%; min-width:560px; border-collapse:collapse; color:#fff; text-align:left;">
+            <thead>
+                <tr>
+                    <th style="padding:7px;">Jugada</th>
+                    <th style="padding:7px;">Fichas base</th>
+                    <th style="padding:7px;">Multi base</th>
+                    <th style="padding:7px;">Condición</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td style="padding:7px;">Carta Alta</td>    <td style="padding:7px;">5</td>     <td style="padding:7px;">×1</td>    <td style="padding:7px;">Al no contar con una jugada consistente, solo cuenta la carta de mayor valor en lo seleccionado</td></tr>
+                <tr><td style="padding:7px;">Par</td>           <td style="padding:7px;">10</td>    <td style="padding:7px;">×2</td>    <td style="padding:7px;">Cuenta cuando selecionas dos cartas con el mismo numero</td></tr>
+                <tr><td style="padding:7px;">Doble Par</td>     <td style="padding:7px;">20</td>    <td style="padding:7px;">×2</td>    <td style="padding:7px;">Cuenta cuando selecionas cuatro cartas y haya dos Par en la misma, de difererentes numeros en cada una</td></tr>
+                <tr><td style="padding:7px;">Trío</td>          <td style="padding:7px;">30</td>    <td style="padding:7px;">×3</td>    <td style="padding:7px;">Cuenta cuando selecionas tres cartas con el mismo numero</td></tr>
+                <tr><td style="padding:7px;">Escalera</td>      <td style="padding:7px;">30</td>    <td style="padding:7px;">×4</td>    <td style="padding:7px;">Cuenta cuando selecionas cinco cartas y todas tienen un orden consecutivo</td></tr>
+                <tr><td style="padding:7px;">Color</td>         <td style="padding:7px;">35</td>    <td style="padding:7px;">×4</td>    <td style="padding:7px;">Cuenta cuando selecionas cinco cartas y todas tienen el mismo palo</td></tr>
+                <tr><td style="padding:7px;">Full</td>          <td style="padding:7px;">40</td>    <td style="padding:7px;">×4</td>    <td style="padding:7px;">Cuenta cuando selecionas cinco cartas y todas estan compuestas de un Trio y un Par de numeros distintos</td></tr>
+                <tr><td style="padding:7px;">Póker</td>         <td style="padding:7px;">60</td>    <td style="padding:7px;">×7</td>    <td style="padding:7px;">Cuenta cuando selecionas cuatro cartas y todas tienen el mismo numero de los 4 palos</td></tr>
+                <tr><td style="padding:7px;">Escalera Color</td><td style="padding:7px;">100</td>   <td style="padding:7px;">×8</td>    <td style="padding:7px;">Cuenta cuando selecionas cinco cartas y todas conforma una Escalera con el mismo palo</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p>-Al seleccionar cada carta y jugarla, solo la o las cartas validadas en la misma jugada sumaran sus respectivas fichas para incrementar en el puntaje final de la jugada</p>
+
+    <div class="cuadrointerno" style="max-width:100%; overflow-x:auto; margin:12px 0 20px;">
+        <table style="width:100%; min-width:420px; border-collapse:collapse; color:#fff; text-align:left;">
+            <thead>
+                <tr>
+                    <th style="padding:7px;">Número o figura</th>
+                    <th style="padding:7px;">Fichas si la carta es validada</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td style="padding:7px;">As</td><td style="padding:7px;">11</td></tr>
+                <tr><td style="padding:7px;">Rey, Reina, Jota y 10</td><td style="padding:7px;">10 en cada una</td></tr>
+                <tr><td style="padding:7px;">9</td><td style="padding:7px;">9</td></tr>
+                <tr><td style="padding:7px;">8</td><td style="padding:7px;">8</td></tr>
+                <tr><td style="padding:7px;">7</td><td style="padding:7px;">7</td></tr>
+                <tr><td style="padding:7px;">6</td><td style="padding:7px;">6</td></tr>
+                <tr><td style="padding:7px;">5</td><td style="padding:7px;">5</td></tr>
+                <tr><td style="padding:7px;">4</td><td style="padding:7px;">4</td></tr>
+                <tr><td style="padding:7px;">3</td><td style="padding:7px;">3</td></tr>
+                <tr><td style="padding:7px;">2</td><td style="padding:7px;">2</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p>-Al seleccionar las cartas y descartarlas, sacas a las mismas de la mano, para reemplazarlas por otras que te sirvan para una jugada especifica</p>
+
+    <p>-Tu objetivo es lograr llegar al puntaje indicado en el cuadro de Objetivo, pero ten cuidado, solo tienes 4 Jugadas y 3 Descartes disponibles, si pierdes todas tus jugadas y no logras llegar al objetivo, habrás perdido la partida</p>
+
+    <p>-Si logras ganar una Ronda, se te recompensara con Tokens, que lo podrás usar en la tienda, mas adelante</p>
+
+    <p>-En la tienda tienes artículos que puedes usar para comprar, mejoras de nivel de tus jugadas, sumar cartas extras a tu mano al iniciar la partida, sumar descartes, sumar jugadas, también sumar espacio en tu mano o incluso agregar mas lugares para mas mejoras, al inicio tendrás 3 espacios de mejoras disponibles, el Reroll te cuesta 1 token, pero ira incrementando de 1 en 1, así que administra bien al inicio lo que quieres</p>
+
+    <div class="cuadrointerno" style="max-width:100%; overflow-x:auto; margin:12px 0 20px;">
+        <table style="width:100%; min-width:560px; border-collapse:collapse; color:#fff; text-align:left;">
+            <thead>
+                <tr>
+                    <th style="padding:7px;">Nombre</th>
+                    <th style="padding:7px;">Mejora</th>
+                    <th style="padding:7px;">Coste</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td style="padding:7px;">Mejorar jugada</td>            <td style="padding:7px;">Sube un nivel a la jugada, aumentando las fichas y el multi</td><td style="padding:7px;">1 Token</td></tr>
+                <tr><td style="padding:7px;">Carta Extra</td>               <td style="padding:7px;">Añade una carta a la mano al inicio de la siguiente ronda, puede acumularse sin limites, pero no recompensara con mas cartas al descartarlas fuera de su espacio maximo</td><td style="padding:7px;">1 Token</td></tr>
+                <tr><td style="padding:7px;">Mascarte</td>                  <td style="padding:7px;">Añade permanentemente un descarte por ronda, hasta un máximo de 5</td><td style="padding:7px;">2 Tokens</td></tr>
+                <tr><td style="padding:7px;">Guantazo</td>                  <td style="padding:7px;">Añade permanentemente una jugada por ronda, hasta un máximo de 6</td><td style="padding:7px;">2 descartes</td></tr>
+                <tr><td style="padding:7px;">Espacio</td>                   <td style="padding:7px;">Añade permanentemente un espacio a la mano, sin límite</td><td style="padding:7px;">1 jugada</td></tr>
+                <tr><td style="padding:7px;">Nuevo Stock</td>               <td style="padding:7px;">Aumenta en un espacio para las mejoras disponibles por actualización de tienda, hasta un máximo de 5 espacios</td><td style="padding:7px;"> De 5 a 10 Tokens</td></tr>
+                <tr><td style="padding:7px;">Reroll (Actualizar la tienda)</td><td style="padding:7px;">Cambia las mejoras que ofrece la tienda por unas diferentes, o lo llena si te compras todas</td><td style="padding:7px;">1 Token al inicio, pero aumenta 1 Token por Rerrol</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p>-Si Logras con esto, superar a la ronda 10, considérate afortunado en haber superado el juego</p>
+`;
+};
 document.getElementById('accesoajustes').onclick = () => {
     const cajaContenido = document.getElementById('contenedorinterior');
+    if (condicionmostrarinicio === 'ajustes') {
+        mostrarbienvenidamenu();
+        return;
+    }
+    condicionmostrarinicio = 'ajustes';
     if (cajaContenido) cajaContenido.className = "content-box cuadroexterno";
     const volumenActual = Math.round(reproductorMusica.volume * 100);
 
