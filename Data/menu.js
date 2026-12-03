@@ -1,4 +1,4 @@
-/*BALAN v0.7.1 - menu.js - JavaScript de index.html*/
+/*BALAN v0.7.1.1 - menu.js - JavaScript de index.html*/
 
 const reproductorMusica = document.getElementById("backgroundMusic");
 const AVIVA_PASTORAL_PARAM = "avivaPastoral";

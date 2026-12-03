@@ -1,4 +1,4 @@
-/*BALAN v0.7.1 - script.js - JavaScript de game.html*/
+/*BALAN v0.7.1.1 - script.js - JavaScript de game.html*/
 
 const audiopartidaref = document.getElementById('audiopartida');
 const audioderrotaref = document.getElementById('audioderrota');
